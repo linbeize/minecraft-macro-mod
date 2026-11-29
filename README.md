@@ -69,7 +69,7 @@
 
 移植自 [Skydiao](https://github.com/SuperShadiao/skydiao)（MIT）。**默认全部关闭**；在宏管理器底栏“Skyblock”或 `/mmacro online` 中设置。
 
-- **冰洞尸体高亮**：和 Skydiao 一样，在 Glacite Mineshaft 里用隔墙可见的方框（线框 + 半透明填充）标出尸体（蓝 Lapis / 金 Umber / 灰 Tungsten / 青 Vanguard），Littlefoot 为青色方框加追踪线；进入后在聊天栏汇总尸体数量；右键过的尸体不再显示。不需要开启实时聊天
+- **冰洞尸体高亮**：和 Skydiao 一样，在 Glacite Mineshaft 里用隔墙可见的方框（线框 + 半透明填充）标出尸体（蓝 Lapis / 金 Umber / 灰 Tungsten / 青 Vanguard），Littlefoot 为青色方框加追踪线；进入后在聊天栏汇总尸体数量；右键过的尸体不再显示。不需要开启实时聊天。**隔墙方框目前只支持 MC 26.1**（26.2 / 26.3 的渲染接口不同，暂时只有聊天栏汇总）
 - 实时聊天和冰洞分享使用 Skydiao 作者的 XSDChat 服务器，可以和 Skydiao 用户互通
 
 - **实时聊天**：`/xsdc <消息>` 发送一条；只输入 `/xsdc` 进入 / 退出聊天频道（频道内直接打字就发到 XSDChat，命令不受影响）；`/mmacro irc on|off` 开关，`/mmacro irc block <玩家>` 屏蔽 / 取消屏蔽。加入时标识为 `linbeimod <版本>`

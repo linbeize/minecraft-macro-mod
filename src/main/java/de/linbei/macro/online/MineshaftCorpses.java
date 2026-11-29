@@ -1,30 +1,27 @@
 package de.linbei.macro.online;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import de.linbei.macro.MacroModClient;
-import de.linbei.macro.render.ThroughWallsRenderer;
+import de.linbei.macro.compat.WorldMarkers;
+import de.linbei.macro.render.Marker;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -64,8 +61,24 @@ public final class MineshaftCorpses {
     private MineshaftCorpses() {}
 
     static void register() {
-        ThroughWallsRenderer.init();
-        LevelRenderEvents.END_MAIN.register(MineshaftCorpses::render);
+        WorldMarkers.register(MineshaftCorpses::markers);
+    }
+
+    /** What to draw this frame (render thread; the maps are only changed on the client thread). */
+    private static List<Marker> markers() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!active(mc) || (corpses.isEmpty() && littlefoot.isEmpty())) return List.of();
+        List<Marker> out = new ArrayList<>();
+        corpses.forEach((id, type) -> {
+            if (looted.contains(id.intValue())) return;
+            Entity e = mc.level.getEntity(id);
+            if (e != null) out.add(new Marker(e, type.rgb, e.distanceTo(mc.player) > NEAR, false));
+        });
+        for (int id : littlefoot) {
+            Entity e = mc.level.getEntity(id);
+            if (e != null) out.add(new Marker(e, LITTLEFOOT_RGB, false, true));
+        }
+        return out;
     }
 
     private static boolean active(Minecraft mc) {
@@ -113,46 +126,6 @@ public final class MineshaftCorpses {
             count.forEach((t, n) -> line.append(Component.literal(" " + n + " " + t.name()).withStyle(t.color)));
             XsdChat.print(line);
         }
-    }
-
-    private static void render(LevelRenderContext context) {
-        Minecraft mc = Minecraft.getInstance();
-        if (!active(mc) || (corpses.isEmpty() && littlefoot.isEmpty())) return;
-        PoseStack pose = context.poseStack();
-        if (pose == null) return;
-        Vec3 camera = context.levelState().cameraRenderState.pos;
-        float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
-
-        corpses.forEach((id, type) -> {
-            if (looted.contains(id.intValue())) return;
-            Entity e = mc.level.getEntity(id);
-            if (e != null) drawBox(pose, camera, e, pt, type.rgb, e.distanceTo(mc.player) > NEAR);
-        });
-        for (int id : littlefoot) {
-            Entity e = mc.level.getEntity(id);
-            if (e == null) continue;
-            drawBox(pose, camera, e, pt, LITTLEFOOT_RGB, false);
-            Entity cam = mc.getCameraEntity() != null ? mc.getCameraEntity() : mc.player;
-            Vec3 from = cam.getPosition(pt).add(cam.getForward()).add(0, cam.getEyeHeight(), 0);
-            ThroughWallsRenderer.line(pose, camera, from, lerp(e, pt), 0, 1, 1, 1);
-        }
-        ThroughWallsRenderer.flush();
-    }
-
-    private static void drawBox(PoseStack pose, Vec3 camera, Entity e, float pt, int rgb, boolean marker) {
-        float r = (rgb >> 16 & 0xFF) / 255f, g = (rgb >> 8 & 0xFF) / 255f, b = (rgb & 0xFF) / 255f;
-        Vec3 p = lerp(e, pt);
-        if (marker) {
-            ThroughWallsRenderer.box(pose, camera, p.x - 0.51, p.y - 0.01, p.z - 0.51, p.x + 0.51, p.y + 1.01, p.z + 0.51, r, g, b, 1);
-        } else {
-            AABB bb = e.getBoundingBox();
-            double hw = bb.getXsize() / 2, h = bb.getYsize();
-            ThroughWallsRenderer.box(pose, camera, p.x - hw, p.y, p.z - hw, p.x + hw, p.y + h, p.z + hw, r, g, b, 1);
-        }
-    }
-
-    private static Vec3 lerp(Entity e, float pt) {
-        return new Vec3(Mth.lerp(pt, e.xo, e.getX()), Mth.lerp(pt, e.yo, e.getY()), Mth.lerp(pt, e.zo, e.getZ()));
     }
 
     private static String skyblockId(ItemStack stack) {

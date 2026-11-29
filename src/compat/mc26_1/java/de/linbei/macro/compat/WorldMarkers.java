@@ -1,4 +1,4 @@
-package de.linbei.macro.render;
+package de.linbei.macro.compat;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
@@ -17,6 +17,12 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import de.linbei.macro.MacroModClient;
+import de.linbei.macro.render.Marker;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -27,16 +33,21 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryUtil;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.function.Supplier;
 
 /**
- * Boxes and lines drawn without depth testing, so they show through walls. Port of Skydiao's
+ * Minecraft 26.1: boxes and lines drawn without depth testing, so they show through walls. Port of Skydiao's
  * CustomRenderPipeline / XSDMappableRingBuffer (MIT), which follows the Fabric docs'
  * custom-pipeline example: collect vertices during the frame, upload, draw in one render pass.
  */
-public final class ThroughWallsRenderer {
+public final class WorldMarkers {
+    /** This Minecraft version can draw markers. */
+    public static final boolean SUPPORTED = true;
+
     public static final RenderPipeline FILL = RenderPipelines.register(RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath(MacroModClient.MOD_ID, "pipeline/through_walls_fill"))
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_STRIP)
@@ -58,10 +69,43 @@ public final class ThroughWallsRenderer {
     private static final Batch fill = new Batch(FILL);
     private static final Batch lines = new Batch(LINES);
 
-    private ThroughWallsRenderer() {}
+    private WorldMarkers() {}
 
-    /** Loads the class so both pipelines are registered at startup. */
-    public static void init() {}
+    /**
+     * Registers the pipelines (by loading this class) and draws whatever {@code markers} returns
+     * at the end of each level render.
+     */
+    public static void register(Supplier<List<Marker>> markers) {
+        LevelRenderEvents.END_MAIN.register(ctx -> render(ctx, markers.get()));
+    }
+
+    private static void render(LevelRenderContext ctx, List<Marker> markers) {
+        if (markers.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        PoseStack pose = ctx.poseStack();
+        if (pose == null || mc.player == null) return;
+        Vec3 camera = ctx.levelState().cameraRenderState.pos;
+        float pt = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+
+        for (Marker m : markers) {
+            Entity e = m.entity();
+            float r = (m.rgb() >> 16 & 0xFF) / 255f, g = (m.rgb() >> 8 & 0xFF) / 255f, b = (m.rgb() & 0xFF) / 255f;
+            Vec3 p = new Vec3(Mth.lerp(pt, e.xo, e.getX()), Mth.lerp(pt, e.yo, e.getY()), Mth.lerp(pt, e.zo, e.getZ()));
+            if (m.smallBox()) {
+                box(pose, camera, p.x - 0.51, p.y - 0.01, p.z - 0.51, p.x + 0.51, p.y + 1.01, p.z + 0.51, r, g, b, 1);
+            } else {
+                AABB bb = e.getBoundingBox();
+                double hw = bb.getXsize() / 2, h = bb.getYsize();
+                box(pose, camera, p.x - hw, p.y, p.z - hw, p.x + hw, p.y + h, p.z + hw, r, g, b, 1);
+            }
+            if (m.tracer()) {
+                Entity cam = mc.getCameraEntity() != null ? mc.getCameraEntity() : mc.player;
+                Vec3 from = cam.getPosition(pt).add(cam.getForward()).add(0, cam.getEyeHeight(), 0);
+                line(pose, camera, from, p, r, g, b, 1);
+            }
+        }
+        flush();
+    }
 
     // ================================================================== shapes (world coordinates)
 
