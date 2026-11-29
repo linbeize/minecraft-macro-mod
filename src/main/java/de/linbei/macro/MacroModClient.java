@@ -84,6 +84,7 @@ public class MacroModClient implements ClientModInitializer {
         registerCommands();
         MacroHud.register();
         ChEventsHud.register();
+        de.linbei.macro.online.Online.init();
     }
 
     private static KeyMapping registerKey(String name, int defaultKey, KeyMapping.Category category) {
@@ -113,6 +114,7 @@ public class MacroModClient implements ClientModInitializer {
         while (guiKey.consumeClick()) Compat.setScreen(client, new MacroManagerScreen());
 
         ENGINE.tick(client);
+        de.linbei.macro.online.Online.tick(client);
         // Also fetch while the position editor is open, so its preview has real data.
         ChEvents.tick((settings.chEvents && client.level != null) || Compat.screen(client) instanceof ChEventsScreen);
     }

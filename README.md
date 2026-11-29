@@ -65,6 +65,18 @@
 - 宏管理器底栏“矿洞事件”或 `/mmacro chevents` 打开设置界面：开关显示、**拖动方框调整位置**、重置位置
 - 默认关闭；开启后只在进入世界时大约每分钟请求一次
 
+## 在线功能：实时聊天 / 冰洞分享
+
+移植自 [Skydiao](https://github.com/SuperShadiao/skydiao)（MIT），使用 Skydiao 作者的 XSDChat 服务器，可以和 Skydiao 用户互通。**默认关闭**；在宏管理器底栏“在线”或 `/mmacro online` 中设置。
+
+- **实时聊天**：`/xsdc <消息>` 发送，`/mmacro irc on|off` 开关，`/mmacro irc block <玩家>` 屏蔽 / 取消屏蔽。加入时标识为 `linbeimod <版本>`
+- **冰洞（Glacite Mineshaft）分享**
+  - 别人分享时聊天栏出现提示，点 **[请求加入]**；房主邀请后再点 **[加入队伍]**（执行 `/p leave` + `/p join`）
+  - 开启“广播我的冰洞”后，刷出 Mineshaft 并进入时自动广播类型和尸体信息；有人请求时点 **[全部邀请]**（`/p leave` → `/p invite` → `/p warp` ×2 → `/p disband`），或开启“自动邀请”
+  - 收到的消息不会自动执行任何命令；所有自动执行的命令都会在聊天栏显示
+- 位置通过进入世界后自动发送一次 `/locraw` 判断（回复会被隐藏），只在开启冰洞功能且在 Hypixel 时发送
+- 注意：XSDChat 不加密，发送者名字由客户端自报；自动组队命令请自行评估 Hypixel 规则风险
+
 ## 文件
 
 - 脚本：`config/macro_mod/scripts/<名称>.txt`

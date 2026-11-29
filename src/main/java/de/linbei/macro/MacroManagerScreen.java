@@ -87,6 +87,7 @@ public class MacroManagerScreen extends Screen {
     private Button aimBtn;
     private Button hudBtn;
     private Button chEventsBtn;
+    private Button onlineBtn;
     private Button toggleBindBtn;
     private Button stopBindBtn;
     private Button copyBtn;
@@ -154,11 +155,14 @@ public class MacroManagerScreen extends Screen {
         chEventsBtn = button(fit(60, Component.translatable("macro_mod.gui.chevents")),
                 "macro_mod.gui.chevents.tooltip", b -> Compat.setScreen(this.minecraft, new ChEventsScreen(this)));
         chEventsBtn.setMessage(Component.translatable("macro_mod.gui.chevents"));
+        onlineBtn = button(fit(50, Component.translatable("macro_mod.gui.online")),
+                "macro_mod.gui.online.tooltip", b -> Compat.setScreen(this.minecraft, new de.linbei.macro.online.OnlineScreen(this)));
+        onlineBtn.setMessage(Component.translatable("macro_mod.gui.online"));
         Button help = button(20, "macro_mod.gui.help", b -> {});
         help.setMessage(Component.literal("?"));
         Button done = button(fit(50, Component.translatable("gui.done")), null, b -> onClose());
         done.setMessage(Component.translatable("gui.done"));
-        List<AbstractWidget> bar = List.of(runBtn, stopBtn, repeatBtn, aimBtn, hudBtn, chEventsBtn, toggleBindBtn, stopBindBtn, imeBtn, help, done);
+        List<AbstractWidget> bar = List.of(runBtn, stopBtn, repeatBtn, aimBtn, hudBtn, chEventsBtn, onlineBtn, toggleBindBtn, stopBindBtn, imeBtn, help, done);
         barTop = flowLayout(bar);
         bar.forEach(this::addRenderableWidget);
         contentBottom = barTop - 14;
