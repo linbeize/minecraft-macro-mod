@@ -56,6 +56,8 @@ public final class MineshaftCorpses {
     private static final IntSet looted = new IntOpenHashSet();
     private static final IntSet littlefoot = new IntOpenHashSet();
     private static boolean reported;
+    private static List<MineshaftShare.Corpse> lastTab = List.of();
+    private static int stableReads;
     private static int scanTimer;
 
     private MineshaftCorpses() {}
@@ -90,6 +92,8 @@ public final class MineshaftCorpses {
         looted.clear();
         littlefoot.clear();
         reported = false;
+        lastTab = List.of();
+        stableReads = 0;
     }
 
     static void tick(Minecraft mc) {
@@ -115,15 +119,40 @@ public final class MineshaftCorpses {
         corpses.keySet().removeIf(id -> mc.level.getEntity(id) == null);
         littlefoot.removeIf(id -> mc.level.getEntity(id) == null);
 
-        // Once the shaft has loaded, say what is in it.
-        if (!reported && !corpses.isEmpty() && mc.player.tickCount > 60) {
-            reported = true;
+        if (!reported) report(mc);
+    }
+
+    /**
+     * Says once what is in the shaft. Counts come from the tab list, which lists every corpse;
+     * armor stands only exist client-side once they're within entity range, so counting those
+     * missed far-away corpses. Vanguard shafts have no corpse lines in tab: fall back to stands.
+     */
+    private static void report(Minecraft mc) {
+        List<MineshaftShare.Corpse> tab = MineshaftShare.readCorpses(mc);
+        MutableComponent counts = Component.empty();
+        int total;
+        if (!tab.isEmpty()) {
+            stableReads = tab.equals(lastTab) ? stableReads + 1 : 0;
+            lastTab = tab;
+            if (stableReads < 2) return; // wait until the tab list stops changing
+            Map<MineshaftShare.Corpse, Integer> count = new EnumMap<>(MineshaftShare.Corpse.class);
+            tab.forEach(c -> count.merge(c, 1, Integer::sum));
+            count.forEach((c, n) -> counts.append(Component.literal(" " + n + " " + c.name()).withStyle(c.color)));
+            total = tab.size();
+        } else {
+            if (corpses.isEmpty() || mc.player.tickCount < 200) return;
             Map<Type, Integer> count = new EnumMap<>(Type.class);
             corpses.values().forEach(t -> count.merge(t, 1, Integer::sum));
-            MutableComponent line = Component.translatable("macro_mod.corpse.found").withStyle(ChatFormatting.GREEN);
-            count.forEach((t, n) -> line.append(Component.literal(" " + n + " " + t.name()).withStyle(t.color)));
-            XsdChat.print(line);
+            count.forEach((t, n) -> counts.append(Component.literal(" " + n + " " + t.name()).withStyle(t.color)));
+            total = corpses.size();
         }
+        reported = true;
+        MutableComponent line = Component.translatable("macro_mod.corpse.found").withStyle(ChatFormatting.GREEN).append(counts);
+        if (corpses.size() < total) {
+            line.append(Component.literal(" "))
+                    .append(Component.translatable("macro_mod.corpse.marked", corpses.size()).withStyle(ChatFormatting.GRAY));
+        }
+        XsdChat.print(line);
     }
 
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
