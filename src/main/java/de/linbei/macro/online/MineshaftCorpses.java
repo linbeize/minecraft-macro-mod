@@ -28,15 +28,18 @@ import java.util.Map;
  */
 public final class MineshaftCorpses {
     enum Type {
-        LAPIS("LAPIS_ARMOR_HELMET", ChatFormatting.BLUE),
-        UMBER("ARMOR_OF_YOG_HELMET", ChatFormatting.GOLD),
-        TUNGSTEN("MINERAL_HELMET", ChatFormatting.GRAY),
-        VANGUARD("VANGUARD_HELMET", ChatFormatting.AQUA);
+        LAPIS("LAPIS_ARMOR_HELMET", ChatFormatting.BLUE, 0x5555FF),
+        UMBER("ARMOR_OF_YOG_HELMET", ChatFormatting.GOLD, 0xFFAA00),
+        TUNGSTEN("MINERAL_HELMET", ChatFormatting.GRAY, 0xAAAAAA),
+        VANGUARD("VANGUARD_HELMET", ChatFormatting.AQUA, 0x55FFFF);
 
         final String helmetId;
         final ChatFormatting color;
+        /** Outline RGB (same as the chat colour; ChatFormatting.getColor() is gone in 26.2+). */
+        final int rgb;
 
-        Type(String helmetId, ChatFormatting color) {
+        Type(String helmetId, ChatFormatting color, int rgb) {
+            this.rgb = rgb;
             this.helmetId = helmetId;
             this.color = color;
         }
@@ -117,7 +120,7 @@ public final class MineshaftCorpses {
     private static void rebuildGlow(Minecraft mc, Int2IntOpenHashMap base) {
         Int2IntOpenHashMap next = new Int2IntOpenHashMap(base);
         corpses.forEach((id, t) -> {
-            if (!looted.contains(id)) next.put(id.intValue(), t.color.getColor() == null ? 0xFFFFFF : t.color.getColor());
+            if (!looted.contains(id)) next.put(id.intValue(), t.rgb);
         });
         glow = next;
     }
