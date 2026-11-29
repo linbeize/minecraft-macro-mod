@@ -186,5 +186,8 @@
   "macro_mod.corpse.found": "这个 Mineshaft 有尸体：",
 
   "macro_mod.xsdc.channel_on": "已进入 XSDChat 聊天频道：现在直接发送的消息都会发到 XSDChat（/ 开头的命令不受影响）。再输入 /xsdc 退出",
-  "macro_mod.xsdc.channel_off": "已退出 XSDChat 聊天频道，消息恢复发到游戏聊天"
+  "macro_mod.xsdc.channel_off": "已退出 XSDChat 聊天频道，消息恢复发到游戏聊天",
+
+  "macro_mod.shaft.banner": "冰洞广播",
+  "macro_mod.shaft.banner_hint": "点击这里任意一行都可以请求加入"
 }
