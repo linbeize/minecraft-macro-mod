@@ -168,7 +168,7 @@
   "macro_mod.shaft.rejected": "%s declined: %s",
   "macro_mod.shaft.will_broadcast": "Mineshaft spawned! It will be shared once you are inside",
   "macro_mod.shaft.broadcast_off": "Mineshaft spawned; \"Broadcast my Mineshaft\" is off, not sharing",
-  "macro_mod.shaft.broadcasted": "Shared your %s Mineshaft",
+  "macro_mod.shaft.broadcasted": "Shared your %s Mineshaft with others",
   "macro_mod.shaft.request": "%s wants to join your Mineshaft (%s waiting)",
   "macro_mod.shaft.request_auto": "%s wants to join your Mineshaft, inviting automatically",
   "macro_mod.shaft.invite.button": "Invite all",
@@ -189,5 +189,15 @@
   "macro_mod.xsdc.channel_off": "Left the XSDChat channel; chat goes to the game again",
 
   "macro_mod.shaft.banner": "Mineshaft Share",
-  "macro_mod.shaft.banner_hint": "click any line here to ask to join"
+  "macro_mod.shaft.banner_hint": "click any line here to ask to join",
+
+  "macro_mod.shaft.own_banner": "Your Mineshaft was shared",
+  "macro_mod.shaft.own_hint": "Join requests will show up in chat; click [Invite all] to bring them in",
+  "macro_mod.shaft.own_hint_auto": "Auto invite is on: requesters are invited and warped in automatically",
+  "macro_mod.shaft.manual": "Didn't see your portal message. If this is your own Mineshaft you can share it:",
+  "macro_mod.shaft.manual.button": "Share this Mineshaft",
+  "macro_mod.shaft.manual.hover": "Share this shaft's type and corpses with others (only if you spawned it)",
+  "macro_mod.shaft.offline": "XSDChat is not connected, so your Mineshaft can't be shared yet (it will be once connected)",
+  "macro_mod.shaft.closed": "The Mineshaft entrance has closed; it can't be shared anymore",
+  "macro_mod.shaft.will_broadcast_now": "Sharing this Mineshaft..."
 }

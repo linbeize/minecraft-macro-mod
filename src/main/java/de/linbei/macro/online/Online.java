@@ -172,7 +172,9 @@ public final class Online {
                             .then(ClientCommands.literal("join").then(nameArg(MineshaftShare::requestJoin)))
                             .then(ClientCommands.literal("accept").then(nameArg(MineshaftShare::acceptInvite)))
                             .then(ClientCommands.literal("invite").executes(ctx -> reply(ctx, MineshaftShare.inviteAll())))
+                            .then(ClientCommands.literal("broadcast").executes(ctx -> reply(ctx, MineshaftShare.broadcastNow())))
                             .then(ClientCommands.literal("debug").executes(ctx -> {
+                                XsdChat.print(MineshaftShare.debugLine());
                                 MineshaftCorpses.debug().forEach(XsdChat::print);
                                 return 1;
                             })));
