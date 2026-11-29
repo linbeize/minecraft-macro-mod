@@ -10,11 +10,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
@@ -214,14 +216,48 @@ public final class MineshaftShare {
         if (!corpses.isEmpty()) hover = Component.translatable("macro_mod.shaft.corpses").append(corpseText).append("\n\n").append(hover);
         Style click = clickRun("/mmacro shaft join " + host, hover);
 
-        MutableComponent line = Component.translatable("macro_mod.shaft.available", host,
-                type == null ? Component.literal("Glacite").withStyle(ChatFormatting.AQUA) : shaftLabel(type))
-                .withStyle(ChatFormatting.GREEN)
-                .append(Component.literal(" ")).append(button("macro_mod.shaft.join.button", click));
-        XsdChat.print(line.withStyle(click));
+        Component shaft = type == null ? Component.literal("Glacite").withStyle(ChatFormatting.AQUA) : shaftLabel(type);
+
+        // A framed, fully clickable block so it stands out from normal chat.
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        Component rule = Component.literal("━━━━━━━━━━━━━━━━━━━━━━━━━━━━").withStyle(ChatFormatting.AQUA);
+        mc.player.sendSystemMessage(Component.empty());
+        mc.player.sendSystemMessage(Component.literal("━━━━━━━━ ").withStyle(ChatFormatting.AQUA)
+                .append(Component.translatable("macro_mod.shaft.banner").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+                .append(Component.literal(" ━━━━━━━━").withStyle(ChatFormatting.AQUA)).withStyle(click));
+        mc.player.sendSystemMessage(Component.literal("  ")
+                .append(Component.translatable("macro_mod.shaft.available", Component.literal(host).withStyle(ChatFormatting.YELLOW), shaft)
+                        .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD))
+                .withStyle(click));
         if (!corpses.isEmpty()) {
-            XsdChat.print(Component.translatable("macro_mod.shaft.corpses").withStyle(ChatFormatting.GREEN).append(corpseText));
+            mc.player.sendSystemMessage(Component.literal("  ")
+                    .append(Component.translatable("macro_mod.shaft.corpses").withStyle(ChatFormatting.GREEN)).append(corpseText)
+                    .withStyle(click));
         }
+        mc.player.sendSystemMessage(Component.literal("  ").append(button("macro_mod.shaft.join.button", click))
+                .append(Component.literal("  ")).append(Component.translatable("macro_mod.shaft.banner_hint").withStyle(ChatFormatting.GRAY))
+                .withStyle(click));
+        mc.player.sendSystemMessage(rule.copy().withStyle(click));
+        mc.player.sendSystemMessage(Component.empty());
+
+        // Sound + on-screen title, in case chat is busy or hidden.
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.5f));
+        showTitle(mc, Component.translatable("macro_mod.shaft.banner").withStyle(ChatFormatting.GOLD),
+                Component.translatable("macro_mod.shaft.available", Component.literal(host).withStyle(ChatFormatting.YELLOW), shaft)
+                        .withStyle(ChatFormatting.GREEN));
+    }
+
+    /**
+     * Shows a title like the server's /title does: the title fields on Gui moved after 26.1, but
+     * the vanilla title packets and their client handlers are the same in every version.
+     */
+    private static void showTitle(Minecraft mc, Component title, Component subtitle) {
+        var conn = mc.getConnection();
+        if (conn == null) return;
+        new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(5, 50, 15).handle(conn);
+        new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(subtitle).handle(conn);
+        new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(title).handle(conn);
     }
 
     private static void onJoinRequest(String player) {

@@ -186,5 +186,8 @@
   "macro_mod.corpse.found": "Corpses in this Mineshaft:",
 
   "macro_mod.xsdc.channel_on": "Entered the XSDChat channel: plain chat now goes to XSDChat (commands are unaffected). Type /xsdc again to leave",
-  "macro_mod.xsdc.channel_off": "Left the XSDChat channel; chat goes to the game again"
+  "macro_mod.xsdc.channel_off": "Left the XSDChat channel; chat goes to the game again",
+
+  "macro_mod.shaft.banner": "Mineshaft Share",
+  "macro_mod.shaft.banner_hint": "click any line here to ask to join"
 }
