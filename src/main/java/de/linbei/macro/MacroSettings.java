@@ -44,6 +44,13 @@ public final class MacroSettings {
         s.chEvents = Boolean.parseBoolean(p.getProperty("chEvents", Boolean.toString(s.chEvents)));
         s.chEventsX = parseInt(p.getProperty("chEventsX"), s.chEventsX);
         s.chEventsY = parseInt(p.getProperty("chEventsY"), s.chEventsY);
+        s.ircEnabled = Boolean.parseBoolean(p.getProperty("ircEnabled", Boolean.toString(s.ircEnabled)));
+        s.ircJoinTip = Boolean.parseBoolean(p.getProperty("ircJoinTip", Boolean.toString(s.ircJoinTip)));
+        s.ircBlocked = p.getProperty("ircBlocked", s.ircBlocked);
+        s.shaftReceive = Boolean.parseBoolean(p.getProperty("shaftReceive", Boolean.toString(s.shaftReceive)));
+        s.shaftBroadcast = Boolean.parseBoolean(p.getProperty("shaftBroadcast", Boolean.toString(s.shaftBroadcast)));
+        s.shaftAutoInvite = Boolean.parseBoolean(p.getProperty("shaftAutoInvite", Boolean.toString(s.shaftAutoInvite)));
+        s.corpseHighlight = Boolean.parseBoolean(p.getProperty("corpseHighlight", Boolean.toString(s.corpseHighlight)));
         return s;
     }
 
@@ -58,6 +65,13 @@ public final class MacroSettings {
             p.setProperty("chEvents", Boolean.toString(s.chEvents));
             p.setProperty("chEventsX", Integer.toString(s.chEventsX));
             p.setProperty("chEventsY", Integer.toString(s.chEventsY));
+            p.setProperty("ircEnabled", Boolean.toString(s.ircEnabled));
+            p.setProperty("ircJoinTip", Boolean.toString(s.ircJoinTip));
+            p.setProperty("ircBlocked", s.ircBlocked);
+            p.setProperty("shaftReceive", Boolean.toString(s.shaftReceive));
+            p.setProperty("shaftBroadcast", Boolean.toString(s.shaftBroadcast));
+            p.setProperty("shaftAutoInvite", Boolean.toString(s.shaftAutoInvite));
+            p.setProperty("corpseHighlight", Boolean.toString(s.corpseHighlight));
             if (s.lastScript != null) p.setProperty("lastScript", s.lastScript);
             try (OutputStream out = Files.newOutputStream(FILE)) {
                 p.store(out, "Macro mod settings (hotkeys live in options.txt)");
@@ -90,5 +104,15 @@ public final class MacroSettings {
         public boolean chEvents = false;
         public int chEventsX = ChEventsScreen.DEFAULT_X;
         public int chEventsY = ChEventsScreen.DEFAULT_Y;
+        /** XSDChat relay (Skydiao); off by default, it connects to a third-party server. */
+        public boolean ircEnabled = false;
+        public boolean ircJoinTip = true;
+        /** Space-separated names whose XSDChat packets are ignored. */
+        public String ircBlocked = "";
+        public boolean shaftReceive = true;
+        public boolean shaftBroadcast = false;
+        public boolean shaftAutoInvite = false;
+        /** Glowing outline on Mineshaft corpses and Littlefoot. */
+        public boolean corpseHighlight = false;
     }
 }

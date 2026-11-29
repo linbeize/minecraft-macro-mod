@@ -65,6 +65,21 @@
 - 宏管理器底栏“矿洞事件”或 `/mmacro chevents` 打开设置界面：开关显示、**拖动方框调整位置**、重置位置
 - 默认关闭；开启后只在进入世界时大约每分钟请求一次
 
+## Skyblock 功能：冰洞尸体高亮 / 实时聊天 / 冰洞分享
+
+移植自 [Skydiao](https://github.com/SuperShadiao/skydiao)（MIT）。**默认全部关闭**；在宏管理器底栏“Skyblock”或 `/mmacro online` 中设置。
+
+- **冰洞尸体高亮**：和 Skydiao 一样，在 Glacite Mineshaft 里用隔墙可见的方框（线框 + 半透明填充）标出尸体（蓝 Lapis / 金 Umber / 灰 Tungsten / 青 Vanguard），Littlefoot 为青色方框加追踪线；进入后在聊天栏汇总尸体数量；右键过的尸体不再显示。不需要开启实时聊天。**隔墙方框支持 MC 26.1 和 26.3**（26.2 暂时只有聊天栏汇总）
+- 实时聊天和冰洞分享使用 Skydiao 作者的 XSDChat 服务器，可以和 Skydiao 用户互通
+
+- **实时聊天**：`/xsdc <消息>` 发送一条；只输入 `/xsdc` 进入 / 退出聊天频道（频道内直接打字就发到 XSDChat，命令不受影响）；`/mmacro irc on|off` 开关，`/mmacro irc block <玩家>` 屏蔽 / 取消屏蔽。加入时标识为 `linbeimod <版本>`
+- **冰洞（Glacite Mineshaft）分享**
+  - 别人分享时聊天栏出现提示，点 **[请求加入]** 即可；房主邀请你后会**自动接受**（`/p leave` + `/p join`，会退出当前队伍）。只接受你请求过的房主在 3 分钟内的邀请
+  - 开启“广播我的冰洞”后，刷出 Mineshaft 并进入时自动广播类型和尸体信息；有人请求时点 **[全部邀请]**（`/p leave` → `/p invite` → `/p warp` ×2 → `/p disband`），或开启“自动邀请”
+  - 除了上面“你请求过的房主发来的邀请”，收到的消息不会自动执行任何命令；所有自动执行的命令都会在聊天栏显示
+- 位置通过进入世界后自动发送一次 `/locraw` 判断（回复会被隐藏），只在开启冰洞相关功能且在 Hypixel 时发送
+- 注意：XSDChat 不加密，发送者名字由客户端自报；自动组队命令请自行评估 Hypixel 规则风险
+
 ## 文件
 
 - 脚本：`config/macro_mod/scripts/<名称>.txt`
