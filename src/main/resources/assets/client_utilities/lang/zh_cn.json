@@ -168,7 +168,7 @@
   "macro_mod.shaft.rejected": "%s 拒绝了：%s",
   "macro_mod.shaft.will_broadcast": "刷出了 Mineshaft！进入后会自动广播给其他人",
   "macro_mod.shaft.broadcast_off": "刷出了 Mineshaft，“广播我的冰洞”已关闭，不会分享",
-  "macro_mod.shaft.broadcasted": "已广播你的 %s Mineshaft",
+  "macro_mod.shaft.broadcasted": "已把你的 %s Mineshaft 分享给其他人",
   "macro_mod.shaft.request": "%s 请求加入你的 Mineshaft（共 %s 人等待）",
   "macro_mod.shaft.request_auto": "%s 请求加入你的 Mineshaft，自动邀请中",
   "macro_mod.shaft.invite.button": "全部邀请",
@@ -189,5 +189,15 @@
   "macro_mod.xsdc.channel_off": "已退出 XSDChat 聊天频道，消息恢复发到游戏聊天",
 
   "macro_mod.shaft.banner": "冰洞广播",
-  "macro_mod.shaft.banner_hint": "点击这里任意一行都可以请求加入"
+  "macro_mod.shaft.banner_hint": "点击这里任意一行都可以请求加入",
+
+  "macro_mod.shaft.own_banner": "你的冰洞已广播",
+  "macro_mod.shaft.own_hint": "有人请求加入时会在聊天栏提示，点 [全部邀请] 带他们进来",
+  "macro_mod.shaft.own_hint_auto": "已开启自动邀请：有人请求时会自动邀请并 warp 进来",
+  "macro_mod.shaft.manual": "没检测到你刷出冰洞的提示。如果这是你自己的冰洞，可以手动广播：",
+  "macro_mod.shaft.manual.button": "广播这个冰洞",
+  "macro_mod.shaft.manual.hover": "把当前冰洞的类型和尸体信息分享给其他人（只在这是你刷出的冰洞时使用）",
+  "macro_mod.shaft.offline": "XSDChat 没有连接，你的冰洞暂时无法广播（连上后会自动广播）",
+  "macro_mod.shaft.closed": "冰洞入口已经关闭，不能再广播",
+  "macro_mod.shaft.will_broadcast_now": "马上广播当前冰洞…"
 }

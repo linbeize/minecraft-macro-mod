@@ -93,6 +93,12 @@ public final class MineshaftShare {
     private static long typeSeenAt;
     private static List<Corpse> lastCorpses = List.of();
     private static final Set<String> pendingInvites = new LinkedHashSet<>();
+    /** One-time hints per world: "not connected", "broadcast this shaft?". */
+    private static boolean warnedOffline;
+    private static boolean offeredManual;
+    private static long enteredAt;
+    /** When we last joined someone else's party for their shaft (then this shaft isn't ours). */
+    private static long lastAcceptAt;
 
     // ---- joiner state
     private static final Map<String, Long> requested = new HashMap<>();
@@ -117,10 +123,19 @@ public final class MineshaftShare {
         shaftType = null;
         typeSeenAt = 0;
         lastCorpses = List.of();
+        warnedOffline = false;
+        offeredManual = false;
+        enteredAt = 0;
+    }
+
+    /** Hypixel has used both wordings for "you spawned a Mineshaft portal". */
+    static boolean isPortalMessage(String t) {
+        return t.startsWith("MINESHAFT! A Mineshaft portal spawned nearby!")
+                || (t.contains("You found a") && t.contains("Mineshaft") && t.contains("portal"));
     }
 
     static void onChat(String text) {
-        if (text.startsWith("MINESHAFT! A Mineshaft portal spawned nearby!")) {
+        if (isPortalMessage(text)) {
             pendingInvites.clear();
             if (settings().shaftBroadcast) {
                 allowShare = true;
@@ -140,7 +155,31 @@ public final class MineshaftShare {
     }
 
     static void tick() {
-        if (!allowShare || announced || !HypixelLocation.inMineshaft() || !XsdChat.online()) return;
+        if (!HypixelLocation.inMineshaft()) {
+            enteredAt = 0;
+            return;
+        }
+        if (enteredAt == 0) enteredAt = System.currentTimeMillis();
+
+        // In a shaft with broadcasting on, but we never saw the portal message (other wording,
+        // or chat was missed): offer a manual broadcast once. Could also be someone else's shaft.
+        if (!allowShare && settings().shaftBroadcast && !offeredManual && !closed
+                && System.currentTimeMillis() - enteredAt > 4_000
+                && System.currentTimeMillis() - lastAcceptAt > 5 * 60_000) {
+            offeredManual = true;
+            Style click = clickRun("/mmacro shaft broadcast", Component.translatable("macro_mod.shaft.manual.hover"));
+            XsdChat.print(Component.translatable("macro_mod.shaft.manual").withStyle(ChatFormatting.YELLOW)
+                    .append(Component.literal(" ")).append(button("macro_mod.shaft.manual.button", click)));
+        }
+
+        if (!allowShare || announced) return;
+        if (!XsdChat.online()) {
+            if (!warnedOffline) {
+                warnedOffline = true;
+                XsdChat.print(Component.translatable("macro_mod.shaft.offline").withStyle(ChatFormatting.RED));
+            }
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (shaftType == null) {
             shaftType = detectShaft(mc);
@@ -160,8 +199,53 @@ public final class MineshaftShare {
         o.add("corpses", arr);
         if (XsdChat.sendOrWarn("glacite_mineshaft_share", "2_" + o)) {
             announced = true;
-            XsdChat.print(Component.translatable("macro_mod.shaft.broadcasted", shaftLabel(shaftType)).withStyle(ChatFormatting.GREEN));
+            showOwnBanner(mc, corpses);
         }
+    }
+
+    /** Same framed style as others' shares, so you can see your own went out. */
+    private static void showOwnBanner(Minecraft mc, List<Corpse> corpses) {
+        if (mc.player == null) return;
+        Map<Corpse, Integer> count = new EnumMap<>(Corpse.class);
+        corpses.forEach(c -> count.merge(c, 1, Integer::sum));
+        MutableComponent corpseText = Component.empty();
+        count.forEach((c, n) -> corpseText.append(Component.literal(n + " " + c.name() + " ").withStyle(c.color)));
+
+        mc.player.sendSystemMessage(Component.empty());
+        mc.player.sendSystemMessage(Component.literal("━━━━━━━━ ").withStyle(ChatFormatting.GREEN)
+                .append(Component.translatable("macro_mod.shaft.own_banner").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+                .append(Component.literal(" ━━━━━━━━").withStyle(ChatFormatting.GREEN)));
+        mc.player.sendSystemMessage(Component.literal("  ")
+                .append(Component.translatable("macro_mod.shaft.broadcasted", shaftLabel(shaftType))
+                        .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)));
+        if (!count.isEmpty()) {
+            mc.player.sendSystemMessage(Component.literal("  ")
+                    .append(Component.translatable("macro_mod.shaft.corpses").withStyle(ChatFormatting.GREEN)).append(corpseText));
+        }
+        mc.player.sendSystemMessage(Component.literal("  ").append(Component.translatable(
+                settings().shaftAutoInvite ? "macro_mod.shaft.own_hint_auto" : "macro_mod.shaft.own_hint").withStyle(ChatFormatting.GRAY)));
+        mc.player.sendSystemMessage(Component.literal("━━━━━━━━━━━━━━━━━━━━━━━━━━━━").withStyle(ChatFormatting.GREEN));
+        mc.player.sendSystemMessage(Component.empty());
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2f));
+    }
+
+    /** Host: share the current shaft now (when the portal message wasn't recognised). */
+    public static Component broadcastNow() {
+        if (!HypixelLocation.inMineshaft()) return Component.translatable("macro_mod.shaft.not_in_shaft");
+        if (!XsdChat.online()) return Component.translatable("macro_mod.xsdc.not_connected");
+        if (closed) return Component.translatable("macro_mod.shaft.closed");
+        allowShare = true;
+        announced = false;
+        shaftType = null;
+        lastCorpses = List.of();
+        return Component.translatable("macro_mod.shaft.will_broadcast_now");
+    }
+
+    /** One line of host-side state for /mmacro shaft debug. */
+    static Component debugLine() {
+        return Component.literal("host: broadcastSetting=" + settings().shaftBroadcast + " ircOnline=" + XsdChat.online()
+                + " allowShare=" + allowShare + " announced=" + announced + " closed=" + closed
+                + " shaftType=" + shaftType + " pendingInvites=" + pendingInvites.size());
     }
 
     // ================================================================== packets
@@ -297,6 +381,7 @@ public final class MineshaftShare {
         if (Tasks.busy()) return Component.translatable("macro_mod.shaft.busy");
         Tasks.run(new Tasks.Step(0, () -> Tasks.command("p leave")),
                 new Tasks.Step(1000, () -> Tasks.command("p join " + host)));
+        lastAcceptAt = System.currentTimeMillis();
         return Component.translatable("macro_mod.shaft.joining", host);
     }
 
