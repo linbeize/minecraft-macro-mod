@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -32,6 +33,13 @@ public final class Online {
             if (HypixelLocation.onChat(text)) return false;
             if (settings().ircEnabled) MineshaftShare.onChat(text);
             return true;
+        });
+        // Channel mode: divert plain chat to XSDChat. Never let it fall through to the server
+        // (public chat) when XSDChat is down; the player meant to talk in XSDChat.
+        ClientSendMessageEvents.ALLOW_CHAT.register(message -> {
+            if (!channel || !settings().ircEnabled) return true;
+            sendChat(message);
+            return false;
         });
         registerCommands();
         if (settings().ircEnabled) XsdChat.setEnabled(true);
@@ -78,6 +86,7 @@ public final class Online {
             case IRC -> {
                 s.ircEnabled = on;
                 XsdChat.setEnabled(on);
+                if (!on) channel = false;
             }
             case CORPSE -> s.corpseHighlight = on;
             case JOIN_TIP -> s.ircJoinTip = on;
@@ -86,6 +95,30 @@ public final class Online {
             case SHAFT_AUTO_INVITE -> s.shaftAutoInvite = on;
         }
         MacroSettings.save(s);
+    }
+
+    // ================================================================== channel mode
+
+    /** While on, plain chat (not commands) is sent to XSDChat instead of the server. Not saved. */
+    private static boolean channel;
+
+    public static boolean inChannel() {
+        return channel;
+    }
+
+    static Component setChannel(boolean on) {
+        channel = on;
+        return on
+                ? Component.translatable("macro_mod.xsdc.channel_on").withStyle(ChatFormatting.GREEN)
+                : Component.translatable("macro_mod.xsdc.channel_off").withStyle(ChatFormatting.YELLOW);
+    }
+
+    /** Sends one chat line to XSDChat; the relay echoes it back, so nothing is printed here. */
+    static boolean sendChat(String raw) {
+        String msg = raw.trim();
+        if (msg.isEmpty()) return false;
+        if (msg.length() > 256) msg = msg.substring(0, 256);
+        return XsdChat.sendOrWarn("chat", msg);
     }
 
     public static Component statusText() {
@@ -113,18 +146,14 @@ public final class Online {
     private static void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(ClientCommands.literal("xsdc")
-                    .executes(ctx -> reply(ctx, Component.translatable("macro_mod.xsdc.usage")))
-                    .then(ClientCommands.argument("message", StringArgumentType.greedyString()).executes(ctx -> {
-                        String msg = StringArgumentType.getString(ctx, "message").trim();
+                    // Bare /xsdc toggles channel mode (like Skydiao): plain chat goes to XSDChat.
+                    .executes(ctx -> {
                         if (!settings().ircEnabled) return reply(ctx, Component.translatable("macro_mod.xsdc.disabled"));
-                        if (msg.isEmpty()) return 0;
-                        if (msg.length() > 256) msg = msg.substring(0, 256);
-                        if (!XsdChat.sendOrWarn("chat", msg)) return 0;
-                        // The relay doesn't echo our own messages back.
-                        XsdChat.print(Component.literal(Minecraft.getInstance().getUser().getName()).withStyle(ChatFormatting.LIGHT_PURPLE)
-                                .append(Component.literal(": ").withStyle(ChatFormatting.GRAY))
-                                .append(Component.literal(msg).withStyle(ChatFormatting.WHITE)));
-                        return 1;
+                        return reply(ctx, setChannel(!channel));
+                    })
+                    .then(ClientCommands.argument("message", StringArgumentType.greedyString()).executes(ctx -> {
+                        if (!settings().ircEnabled) return reply(ctx, Component.translatable("macro_mod.xsdc.disabled"));
+                        return sendChat(StringArgumentType.getString(ctx, "message")) ? 1 : 0;
                     })));
 
             LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommands.literal("mmacro")

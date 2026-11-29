@@ -72,7 +72,7 @@
 - **冰洞尸体高亮**：在 Glacite Mineshaft 里给尸体加隔墙可见的发光轮廓（蓝 Lapis / 金 Umber / 灰 Tungsten / 青 Vanguard），Littlefoot 为青色；进入后在聊天栏汇总尸体数量；右键过的尸体不再高亮。不需要开启实时聊天
 - 实时聊天和冰洞分享使用 Skydiao 作者的 XSDChat 服务器，可以和 Skydiao 用户互通
 
-- **实时聊天**：`/xsdc <消息>` 发送，`/mmacro irc on|off` 开关，`/mmacro irc block <玩家>` 屏蔽 / 取消屏蔽。加入时标识为 `linbeimod <版本>`
+- **实时聊天**：`/xsdc <消息>` 发送一条；只输入 `/xsdc` 进入 / 退出聊天频道（频道内直接打字就发到 XSDChat，命令不受影响）；`/mmacro irc on|off` 开关，`/mmacro irc block <玩家>` 屏蔽 / 取消屏蔽。加入时标识为 `linbeimod <版本>`
 - **冰洞（Glacite Mineshaft）分享**
   - 别人分享时聊天栏出现提示，点 **[请求加入]**；房主邀请后再点 **[加入队伍]**（执行 `/p leave` + `/p join`）
   - 开启“广播我的冰洞”后，刷出 Mineshaft 并进入时自动广播类型和尸体信息；有人请求时点 **[全部邀请]**（`/p leave` → `/p invite` → `/p warp` ×2 → `/p disband`），或开启“自动邀请”

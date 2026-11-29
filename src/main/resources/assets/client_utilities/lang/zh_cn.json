@@ -145,7 +145,7 @@
   "macro_mod.online.shaft_broadcast.tooltip": "你刷出 Mineshaft 并进入后，把类型和尸体信息分享给其他人",
   "macro_mod.online.shaft_auto_invite": "自动邀请：%s",
   "macro_mod.online.shaft_auto_invite.tooltip": "有人请求加入你的冰洞时自动执行 /p leave → /p invite → /p warp → /p disband。关闭时只提示，由你点击执行",
-  "macro_mod.xsdc.usage": "用法：/xsdc <消息>　屏蔽：/mmacro irc block <玩家>　设置：/mmacro online",
+  "macro_mod.xsdc.usage": "用法：/xsdc 切换聊天频道，/xsdc <消息> 发送一条　屏蔽：/mmacro irc block <玩家>　设置：/mmacro online",
   "macro_mod.xsdc.disabled": "实时聊天未开启，用 /mmacro online 或 /mmacro irc on 开启",
   "macro_mod.xsdc.not_connected": "还没有连上 XSDChat 服务器，请稍后再试",
   "macro_mod.xsdc.toggled": "实时聊天：%s",
@@ -185,5 +185,8 @@
 
   "macro_mod.online.corpse": "冰洞尸体高亮：%s",
   "macro_mod.online.corpse.tooltip": "在 Mineshaft 里给尸体加隔墙可见的发光轮廓（蓝=Lapis，金=Umber，灰=Tungsten，青=Vanguard），Littlefoot 为青色。右键过的尸体视为已领取，不再高亮。不需要开启实时聊天",
-  "macro_mod.corpse.found": "这个 Mineshaft 有尸体："
+  "macro_mod.corpse.found": "这个 Mineshaft 有尸体：",
+
+  "macro_mod.xsdc.channel_on": "已进入 XSDChat 聊天频道：现在直接发送的消息都会发到 XSDChat（/ 开头的命令不受影响）。再输入 /xsdc 退出",
+  "macro_mod.xsdc.channel_off": "已退出 XSDChat 聊天频道，消息恢复发到游戏聊天"
 }

@@ -145,7 +145,7 @@
   "macro_mod.online.shaft_broadcast.tooltip": "When you spawn a Mineshaft and enter it, share its type and corpses",
   "macro_mod.online.shaft_auto_invite": "Auto invite: %s",
   "macro_mod.online.shaft_auto_invite.tooltip": "Run /p leave → /p invite → /p warp → /p disband automatically when someone asks. Off: you get a clickable prompt",
-  "macro_mod.xsdc.usage": "Usage: /xsdc <message>   Block: /mmacro irc block <player>   Settings: /mmacro online",
+  "macro_mod.xsdc.usage": "Usage: /xsdc toggles the channel, /xsdc <message> sends one line   Block: /mmacro irc block <player>   Settings: /mmacro online",
   "macro_mod.xsdc.disabled": "Live chat is off; turn it on with /mmacro online or /mmacro irc on",
   "macro_mod.xsdc.not_connected": "Not connected to the XSDChat server yet, try again in a moment",
   "macro_mod.xsdc.toggled": "Live chat: %s",
@@ -185,5 +185,8 @@
 
   "macro_mod.online.corpse": "Mineshaft corpse highlight: %s",
   "macro_mod.online.corpse.tooltip": "In a Mineshaft, outline corpses through walls (blue = Lapis, gold = Umber, gray = Tungsten, aqua = Vanguard) and Littlefoot (aqua). Corpses you right-click count as looted. Works without live chat",
-  "macro_mod.corpse.found": "Corpses in this Mineshaft:"
+  "macro_mod.corpse.found": "Corpses in this Mineshaft:",
+
+  "macro_mod.xsdc.channel_on": "Entered the XSDChat channel: plain chat now goes to XSDChat (commands are unaffected). Type /xsdc again to leave",
+  "macro_mod.xsdc.channel_off": "Left the XSDChat channel; chat goes to the game again"
 }
