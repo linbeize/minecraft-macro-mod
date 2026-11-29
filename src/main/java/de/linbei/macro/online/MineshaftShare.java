@@ -178,11 +178,12 @@ public final class MineshaftShare {
             XsdChat.print(Component.translatable("macro_mod.shaft.rejected", sender,
                     XsdChat.clean(msg.substring(me.length() + 8))).withStyle(ChatFormatting.RED));
         } else if (msg.equalsIgnoreCase("100_" + me)) {
-            Long at = requested.get(sender.toLowerCase());
-            if (at == null || System.currentTimeMillis() - at > REQUEST_VALID_MS) return; // we never asked
-            Style click = clickRun("/mmacro shaft accept " + sender, Component.translatable("macro_mod.shaft.accept.hover"));
-            XsdChat.print(Component.translatable("macro_mod.shaft.invited", sender).withStyle(ChatFormatting.GREEN)
-                    .append(Component.literal(" ")).append(button("macro_mod.shaft.accept.button", click)));
+            // Only a host we asked (by clicking "Ask to join") in the last few minutes; one use.
+            Long at = requested.remove(sender.toLowerCase());
+            if (at == null || System.currentTimeMillis() - at > REQUEST_VALID_MS) return;
+            XsdChat.print(Component.translatable("macro_mod.shaft.invited", sender).withStyle(ChatFormatting.GREEN));
+            // Clicking "Ask to join" was the consent: accept right away (/p leave, /p join host).
+            XsdChat.print(acceptInvite(sender).copy().withStyle(ChatFormatting.GRAY));
         }
     }
 
