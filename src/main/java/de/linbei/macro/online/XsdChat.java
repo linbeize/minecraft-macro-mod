@@ -174,7 +174,7 @@ public final class XsdChat {
     }
 
     private static void sendJoin() {
-        String msg = "linbeimod " + modVersion();
+        String msg = clientTag(modVersion());
         // Proves account ownership the standard way: the token goes only to Mojang's session
         // server, the relay then checks hasJoined(name, serverId) with the id we send it.
         try {
@@ -187,6 +187,23 @@ public final class XsdChat {
             MacroModClient.LOGGER.info("XSDChat: account not verified ({}), joining as offline", e.toString());
         }
         send(packet("join", msg, true));
+    }
+
+    /** The relay rejects client tags longer than this (isClientProhibited on the server). */
+    static final int MAX_TAG_LENGTH = 20;
+
+    /**
+     * "linbeimod 0.3.2": drops the "+mc26.1" build suffix, which would push the tag past the
+     * relay's 20-character limit, and never sends anything longer than that.
+     */
+    static String clientTag(String version) {
+        String v = version == null ? "" : version.trim();
+        int plus = v.indexOf('+');
+        if (plus >= 0) v = v.substring(0, plus);
+        v = v.replaceAll("[\\r\\n]", "");
+        if (v.isEmpty()) v = "dev";
+        String tag = "linbeimod " + v;
+        return tag.length() > MAX_TAG_LENGTH ? tag.substring(0, MAX_TAG_LENGTH) : tag;
     }
 
     private static String modVersion() {
