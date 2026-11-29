@@ -199,5 +199,7 @@
   "macro_mod.shaft.manual.hover": "Share this shaft's type and corpses with others (only if you spawned it)",
   "macro_mod.shaft.offline": "XSDChat is not connected, so your Mineshaft can't be shared yet (it will be once connected)",
   "macro_mod.shaft.closed": "The Mineshaft entrance has closed; it can't be shared anymore",
-  "macro_mod.shaft.will_broadcast_now": "Sharing this Mineshaft..."
+  "macro_mod.shaft.will_broadcast_now": "Sharing this Mineshaft...",
+
+  "macro_mod.corpse.marked": "(%s marked nearby; the rest get marked as you get closer)"
 }

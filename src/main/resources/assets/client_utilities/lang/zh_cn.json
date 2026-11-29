@@ -199,5 +199,7 @@
   "macro_mod.shaft.manual.hover": "把当前冰洞的类型和尸体信息分享给其他人（只在这是你刷出的冰洞时使用）",
   "macro_mod.shaft.offline": "XSDChat 没有连接，你的冰洞暂时无法广播（连上后会自动广播）",
   "macro_mod.shaft.closed": "冰洞入口已经关闭，不能再广播",
-  "macro_mod.shaft.will_broadcast_now": "马上广播当前冰洞…"
+  "macro_mod.shaft.will_broadcast_now": "马上广播当前冰洞…",
+
+  "macro_mod.corpse.marked": "（附近已标出 %s 个，走近后会自动标出其余的）"
 }

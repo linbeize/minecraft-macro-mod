@@ -450,7 +450,8 @@ public final class MineshaftShare {
         return out;
     }
 
-    private static List<Corpse> readCorpses(Minecraft mc) {
+    /** Every corpse in the shaft, from the tab list (one "Lapis:" / "Umber:" / "Tungsten:" line each). */
+    static List<Corpse> readCorpses(Minecraft mc) {
         List<Corpse> out = new ArrayList<>();
         ClientPacketListener conn = mc.getConnection();
         if (conn == null) return out;
