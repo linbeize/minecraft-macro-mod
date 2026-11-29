@@ -37,7 +37,7 @@ public class OnlineScreen extends Screen {
                     .tooltip(Tooltip.create(Component.translatable(key + ".tooltip")))
                     .build();
             buttons.put(o, addRenderableWidget(b));
-            y += o == Online.Option.JOIN_TIP ? 32 : 24;
+            y += o == Online.Option.JOIN_TIP || o == Online.Option.CORPSE ? 32 : 24;
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds((this.width - 100) / 2, this.height - 28, 100, 20).build());
@@ -48,7 +48,7 @@ public class OnlineScreen extends Screen {
         boolean irc = Online.get(Online.Option.IRC);
         buttons.forEach((o, b) -> {
             b.setMessage(Component.translatable("macro_mod.online." + o.name().toLowerCase(), MacroModClient.onOff(Online.get(o))));
-            if (o != Online.Option.IRC) b.active = irc;
+            if (o != Online.Option.IRC && o != Online.Option.CORPSE) b.active = irc;
         });
         buttons.get(Online.Option.SHAFT_AUTO_INVITE).active = irc && Online.get(Online.Option.SHAFT_BROADCAST);
     }

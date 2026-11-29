@@ -131,10 +131,10 @@
   "macro_mod.gui.confirm_delete": "再点一次“删除”将删除 %s",
   "macro_mod.gui.help": "命令（每行一条，或用 ; 分隔）\nKeyDown \"W\" / KeyUp \"W\" - 按住 / 松开\nKeyPress \"2\", 3 - 点按 N 次\nLeftDown / LeftUp / LeftClick [次数]\nRightDown / RightUp / RightClick [次数]\nDelay 500 - 等待（毫秒）\nFor 9 … Next - 循环一段\n# 或 // 开头是注释\n\n按键：W A S D、Space、Shift、Ctrl、Q、E、F、1-9（或 Num 1-9）、LMB、RMB、MMB\n\nCtrl+S 保存；Ctrl+A / C / V 全选、复制、粘贴；鼠标滚轮滚动。\n要直接输入中文，请打开“输入法”（部分客户端可能崩溃）。",
 
-  "macro_mod.gui.online": "在线",
-  "macro_mod.gui.online.tooltip": "XSDChat 实时聊天和冰洞（Glacite Mineshaft）分享，与 Skydiao 用户互通",
-  "macro_mod.online.title": "在线功能（XSDChat）",
-  "macro_mod.online.note": "使用 Skydiao 作者的 XSDChat 服务器，聊天内容不加密",
+  "macro_mod.gui.online": "Skyblock",
+  "macro_mod.gui.online.tooltip": "冰洞尸体高亮、XSDChat 实时聊天和冰洞分享（与 Skydiao 用户互通）",
+  "macro_mod.online.title": "Skyblock 功能",
+  "macro_mod.online.note": "聊天和冰洞分享使用 Skydiao 作者的 XSDChat 服务器，内容不加密",
   "macro_mod.online.irc": "实时聊天：%s",
   "macro_mod.online.irc.tooltip": "连接 XSDChat 服务器，用 /xsdc <消息> 和所有在线的 Skydiao / 本 mod 用户聊天",
   "macro_mod.online.join_tip": "加入 / 离开提示：%s",
@@ -181,5 +181,9 @@
   "macro_mod.shaft.busy": "上一组命令还在执行中",
   "macro_mod.shaft.bad_name": "玩家名不合法",
   "macro_mod.shaft.running_cmd": "执行：%s",
-  "macro_mod.shaft.announce": "这个 Mineshaft 的公告：%s"
+  "macro_mod.shaft.announce": "这个 Mineshaft 的公告：%s",
+
+  "macro_mod.online.corpse": "冰洞尸体高亮：%s",
+  "macro_mod.online.corpse.tooltip": "在 Mineshaft 里给尸体加隔墙可见的发光轮廓（蓝=Lapis，金=Umber，灰=Tungsten，青=Vanguard），Littlefoot 为青色。右键过的尸体视为已领取，不再高亮。不需要开启实时聊天",
+  "macro_mod.corpse.found": "这个 Mineshaft 有尸体："
 }

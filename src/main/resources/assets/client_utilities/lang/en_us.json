@@ -131,10 +131,10 @@
   "macro_mod.gui.confirm_delete": "Click Delete again to delete %s",
   "macro_mod.gui.help": "Commands (one per line, or separated by ;)\nKeyDown \"W\" / KeyUp \"W\" - hold / release\nKeyPress \"2\", 3 - tap N times\nLeftDown / LeftUp / LeftClick [n]\nRightDown / RightUp / RightClick [n]\nDelay 500 - wait in milliseconds\nFor 9 … Next - repeat a block\n# or // starts a comment\n\nKeys: W A S D, Space, Shift, Ctrl, Q, E, F, 1-9 (or Num 1-9), LMB, RMB, MMB\n\nCtrl+S saves; Ctrl+A / C / V select all, copy, paste. Scroll with the mouse wheel.\nTo type Chinese directly, turn on \"IME\" (may crash some clients).",
 
-  "macro_mod.gui.online": "Online",
-  "macro_mod.gui.online.tooltip": "XSDChat live chat and Glacite Mineshaft sharing, shared with Skydiao users",
-  "macro_mod.online.title": "Online features (XSDChat)",
-  "macro_mod.online.note": "Uses the Skydiao author's XSDChat server; chat is not encrypted",
+  "macro_mod.gui.online": "Skyblock",
+  "macro_mod.gui.online.tooltip": "Mineshaft corpse highlight, XSDChat live chat and Mineshaft sharing (shared with Skydiao users)",
+  "macro_mod.online.title": "Skyblock features",
+  "macro_mod.online.note": "Chat and Mineshaft sharing use the Skydiao author's XSDChat server, unencrypted",
   "macro_mod.online.irc": "Live chat: %s",
   "macro_mod.online.irc.tooltip": "Connect to the XSDChat server and talk to everyone online with /xsdc <message>",
   "macro_mod.online.join_tip": "Join / leave messages: %s",
@@ -181,5 +181,9 @@
   "macro_mod.shaft.busy": "Still running the previous commands",
   "macro_mod.shaft.bad_name": "Invalid player name",
   "macro_mod.shaft.running_cmd": "Running: %s",
-  "macro_mod.shaft.announce": "Mineshaft announcement: %s"
+  "macro_mod.shaft.announce": "Mineshaft announcement: %s",
+
+  "macro_mod.online.corpse": "Mineshaft corpse highlight: %s",
+  "macro_mod.online.corpse.tooltip": "In a Mineshaft, outline corpses through walls (blue = Lapis, gold = Umber, gray = Tungsten, aqua = Vanguard) and Littlefoot (aqua). Corpses you right-click count as looted. Works without live chat",
+  "macro_mod.corpse.found": "Corpses in this Mineshaft:"
 }

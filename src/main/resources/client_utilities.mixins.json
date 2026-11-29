@@ -4,7 +4,9 @@
   "package": "de.linbei.macro.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "EntityTurnMixin"
+    "EntityTurnMixin",
+    "GlowColorMixin",
+    "GlowMixin"
   ],
   "injectors": {
     "defaultRequire": 1

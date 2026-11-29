@@ -41,13 +41,15 @@ public final class Online {
         if (mc.level != lastLevel) {
             lastLevel = mc.level;
             MineshaftShare.onWorldChanged();
+            MineshaftCorpses.onWorldChanged();
             HypixelLocation.onWorldChanged();
         }
         MacroSettings.Settings s = settings();
         boolean shaft = s.ircEnabled && (s.shaftBroadcast || s.shaftReceive);
-        HypixelLocation.tick(shaft);
+        HypixelLocation.tick(shaft || s.corpseHighlight);
         Tasks.tick();
         if (s.ircEnabled) MineshaftShare.tick();
+        MineshaftCorpses.tick(mc);
     }
 
     private static MacroSettings.Settings settings() {
@@ -56,11 +58,12 @@ public final class Online {
 
     // ================================================================== settings
 
-    public enum Option { IRC, JOIN_TIP, SHAFT_RECEIVE, SHAFT_BROADCAST, SHAFT_AUTO_INVITE }
+    public enum Option { CORPSE, IRC, JOIN_TIP, SHAFT_RECEIVE, SHAFT_BROADCAST, SHAFT_AUTO_INVITE }
 
     public static boolean get(Option o) {
         MacroSettings.Settings s = settings();
         return switch (o) {
+            case CORPSE -> s.corpseHighlight;
             case IRC -> s.ircEnabled;
             case JOIN_TIP -> s.ircJoinTip;
             case SHAFT_RECEIVE -> s.shaftReceive;
@@ -76,6 +79,7 @@ public final class Online {
                 s.ircEnabled = on;
                 XsdChat.setEnabled(on);
             }
+            case CORPSE -> s.corpseHighlight = on;
             case JOIN_TIP -> s.ircJoinTip = on;
             case SHAFT_RECEIVE -> s.shaftReceive = on;
             case SHAFT_BROADCAST -> s.shaftBroadcast = on;
