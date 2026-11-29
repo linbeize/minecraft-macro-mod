@@ -184,7 +184,7 @@
   "macro_mod.shaft.announce": "Mineshaft announcement: %s",
 
   "macro_mod.online.corpse": "Mineshaft corpse highlight: %s",
-  "macro_mod.online.corpse.tooltip": "In a Mineshaft, outline corpses through walls (blue = Lapis, gold = Umber, gray = Tungsten, aqua = Vanguard) and Littlefoot (aqua). Corpses you right-click count as looted. Works without live chat",
+  "macro_mod.online.corpse.tooltip": "In a Mineshaft, mark corpses with boxes visible through walls (blue = Lapis, gold = Umber, gray = Tungsten, aqua = Vanguard); Littlefoot gets an aqua box and a tracer. Corpses you right-click count as looted. Works without live chat",
   "macro_mod.corpse.found": "Corpses in this Mineshaft:",
 
   "macro_mod.xsdc.channel_on": "Entered the XSDChat channel: plain chat now goes to XSDChat (commands are unaffected). Type /xsdc again to leave",

@@ -41,6 +41,7 @@ public final class Online {
             sendChat(message);
             return false;
         });
+        MineshaftCorpses.register();
         registerCommands();
         if (settings().ircEnabled) XsdChat.setEnabled(true);
     }

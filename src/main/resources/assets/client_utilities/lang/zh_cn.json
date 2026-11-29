@@ -184,7 +184,7 @@
   "macro_mod.shaft.announce": "这个 Mineshaft 的公告：%s",
 
   "macro_mod.online.corpse": "冰洞尸体高亮：%s",
-  "macro_mod.online.corpse.tooltip": "在 Mineshaft 里给尸体加隔墙可见的发光轮廓（蓝=Lapis，金=Umber，灰=Tungsten，青=Vanguard），Littlefoot 为青色。右键过的尸体视为已领取，不再高亮。不需要开启实时聊天",
+  "macro_mod.online.corpse.tooltip": "在 Mineshaft 里用隔墙可见的方框标出尸体（蓝=Lapis，金=Umber，灰=Tungsten，青=Vanguard），Littlefoot 为青色方框加追踪线。右键过的尸体视为已领取，不再显示。不需要开启实时聊天",
   "macro_mod.corpse.found": "这个 Mineshaft 有尸体：",
 
   "macro_mod.xsdc.channel_on": "已进入 XSDChat 聊天频道：现在直接发送的消息都会发到 XSDChat（/ 开头的命令不受影响）。再输入 /xsdc 退出",
