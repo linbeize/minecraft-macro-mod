@@ -171,7 +171,11 @@ public final class Online {
                     .then(ClientCommands.literal("shaft")
                             .then(ClientCommands.literal("join").then(nameArg(MineshaftShare::requestJoin)))
                             .then(ClientCommands.literal("accept").then(nameArg(MineshaftShare::acceptInvite)))
-                            .then(ClientCommands.literal("invite").executes(ctx -> reply(ctx, MineshaftShare.inviteAll()))));
+                            .then(ClientCommands.literal("invite").executes(ctx -> reply(ctx, MineshaftShare.inviteAll())))
+                            .then(ClientCommands.literal("debug").executes(ctx -> {
+                                MineshaftCorpses.debug().forEach(XsdChat::print);
+                                return 1;
+                            })));
             dispatcher.register(root);
         });
     }

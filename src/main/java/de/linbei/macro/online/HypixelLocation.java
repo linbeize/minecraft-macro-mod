@@ -26,8 +26,20 @@ final class HypixelLocation {
         return mode;
     }
 
+    /** Sidebar says "Glacite Mineshafts" or shows a shaft code (e.g. "CITR_1"); fallback for /locraw. */
+    private static volatile boolean sidebarMineshaft;
+    private static int sidebarTimer;
+
     static boolean inMineshaft() {
-        return "mineshaft".equals(mode);
+        return "mineshaft".equals(mode) || sidebarMineshaft;
+    }
+
+    static boolean sidebarSaysMineshaft() {
+        return sidebarMineshaft;
+    }
+
+    static String gameType() {
+        return gameType;
     }
 
     static boolean inSkyblock() {
@@ -37,10 +49,18 @@ final class HypixelLocation {
     static void onWorldChanged() {
         gameType = "";
         mode = "";
+        sidebarMineshaft = false;
+        sidebarTimer = 0;
         askAt = System.currentTimeMillis() + ASK_DELAY_MS;
     }
 
     static void tick(boolean needed) {
+        if (needed && ++sidebarTimer >= 20) {
+            sidebarTimer = 0;
+            Minecraft mc = Minecraft.getInstance();
+            sidebarMineshaft = MineshaftShare.detectShaft(mc) != null
+                    || MineshaftShare.scoreboardLines(mc).stream().anyMatch(l -> l.contains("Glacite Mineshafts"));
+        }
         if (askAt == 0 || System.currentTimeMillis() < askAt) return;
         askAt = 0;
         Minecraft mc = Minecraft.getInstance();

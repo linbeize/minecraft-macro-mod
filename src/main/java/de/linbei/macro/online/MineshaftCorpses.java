@@ -106,10 +106,8 @@ public final class MineshaftCorpses {
         for (Entity e : mc.level.entitiesForRendering()) {
             if (e instanceof ArmorStand stand) {
                 if (corpses.containsKey(stand.getId())) continue;
-                String id = skyblockId(stand.getItemBySlot(EquipmentSlot.HEAD));
-                for (Type t : Type.values()) {
-                    if (t.helmetId.equals(id)) corpses.put(stand.getId(), t);
-                }
+                Type t = corpseType(stand);
+                if (t != null) corpses.put(stand.getId(), t);
             } else if (e instanceof RemotePlayer p && p.getName().getString().trim().equalsIgnoreCase("Littlefoot")) {
                 littlefoot.add(p.getId());
             }
@@ -126,6 +124,61 @@ public final class MineshaftCorpses {
             count.forEach((t, n) -> line.append(Component.literal(" " + n + " " + t.name()).withStyle(t.color)));
             XsdChat.print(line);
         }
+    }
+
+    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+    /** By SkyBlock item id of the helmet; if the item carries no id, by the armor's name. */
+    private static Type corpseType(ArmorStand stand) {
+        String id = skyblockId(stand.getItemBySlot(EquipmentSlot.HEAD));
+        for (Type t : Type.values()) {
+            if (t.helmetId.equals(id)) return t;
+        }
+        for (EquipmentSlot slot : ARMOR) {
+            ItemStack s = stand.getItemBySlot(slot);
+            if (s.isEmpty()) continue;
+            String name = XsdChat.clean(s.getHoverName().getString()).toLowerCase(java.util.Locale.ROOT);
+            if (name.contains("lapis")) return Type.LAPIS;
+            if (name.contains("yog")) return Type.UMBER;
+            if (name.contains("mineral")) return Type.TUNGSTEN;
+            if (name.contains("vanguard")) return Type.VANGUARD;
+        }
+        return null;
+    }
+
+    /** /mmacro shaft debug: why corpses are (not) found. */
+    static List<Component> debug() {
+        Minecraft mc = Minecraft.getInstance();
+        List<Component> out = new ArrayList<>();
+        out.add(Component.literal("corpseHighlight=" + MacroModClient.settings().corpseHighlight
+                + " locraw=" + HypixelLocation.gameType() + "/" + HypixelLocation.mode()
+                + " sidebarShaft=" + HypixelLocation.sidebarSaysMineshaft()
+                + " shaftCode=" + MineshaftShare.detectShaft(mc)
+                + " inMineshaft=" + HypixelLocation.inMineshaft()));
+        out.add(Component.literal("corpses=" + corpses.size() + " looted=" + looted.size() + " littlefoot=" + littlefoot.size()
+                + " renderer=" + de.linbei.macro.compat.WorldMarkers.SUPPORTED));
+        if (mc.level == null || mc.player == null) return out;
+        List<ArmorStand> stands = new ArrayList<>();
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof ArmorStand a && a.distanceTo(mc.player) < 48) stands.add(a);
+        }
+        stands.sort(java.util.Comparator.comparingDouble(a -> a.distanceTo(mc.player)));
+        out.add(Component.literal("armor stands within 48: " + stands.size()));
+        for (ArmorStand a : stands.subList(0, Math.min(8, stands.size()))) {
+            StringBuilder sb = new StringBuilder(String.format(java.util.Locale.ROOT, " %.0fm", a.distanceTo(mc.player)));
+            for (EquipmentSlot slot : ARMOR) {
+                ItemStack s = a.getItemBySlot(slot);
+                if (s.isEmpty()) continue;
+                sb.append(" | ").append(slot.getName()).append(": ")
+                        .append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath())
+                        .append(" id=").append(skyblockId(s))
+                        .append(" \"").append(XsdChat.clean(s.getHoverName().getString())).append('"');
+            }
+            Type t = corpseType(a);
+            sb.append(" -> ").append(t == null ? "-" : t.name());
+            out.add(Component.literal(sb.toString()));
+        }
+        return out;
     }
 
     private static String skyblockId(ItemStack stack) {

@@ -305,7 +305,7 @@ public final class MineshaftShare {
 
     // ================================================================== reading the game
 
-    private static String detectShaft(Minecraft mc) {
+    static String detectShaft(Minecraft mc) {
         for (String line : scoreboardLines(mc)) {
             for (String id : SHAFTS.keySet()) {
                 if (line.contains(id)) return id;
@@ -314,7 +314,7 @@ public final class MineshaftShare {
         return null;
     }
 
-    private static List<String> scoreboardLines(Minecraft mc) {
+    static List<String> scoreboardLines(Minecraft mc) {
         List<String> out = new ArrayList<>();
         if (mc.level == null) return out;
         Scoreboard sb = mc.level.getScoreboard();
