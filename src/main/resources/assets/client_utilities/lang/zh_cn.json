@@ -140,7 +140,7 @@
   "macro_mod.online.join_tip": "加入 / 离开提示：%s",
   "macro_mod.online.join_tip.tooltip": "有人加入或离开 XSDChat 时在聊天栏提示",
   "macro_mod.online.shaft_receive": "接收冰洞分享：%s",
-  "macro_mod.online.shaft_receive.tooltip": "别人分享 Glacite Mineshaft 时显示提示，点击即可请求加入",
+  "macro_mod.online.shaft_receive.tooltip": "别人分享 Glacite Mineshaft 时显示提示，点击即可请求加入。只在矮人矿山、水晶洞窟和冰洞里显示，其他地方只显示聊天",
   "macro_mod.online.shaft_broadcast": "广播我的冰洞：%s",
   "macro_mod.online.shaft_broadcast.tooltip": "你刷出 Mineshaft 并进入后，把类型和尸体信息分享给其他人",
   "macro_mod.online.shaft_auto_invite": "自动邀请：%s",

@@ -3,9 +3,13 @@ package de.linbei.macro.online;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.network.chat.Component;
 
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Where the player is on Hypixel, from /locraw (e.g. {"gametype":"SKYBLOCK","mode":"mineshaft"}).
@@ -38,6 +42,33 @@ final class HypixelLocation {
         return sidebarMineshaft;
     }
 
+    /** SkyBlock tab list "Area: Dwarven Mines" → "Dwarven Mines" (empty when not shown). */
+    private static volatile String tabArea = "";
+
+    static String tabArea() {
+        return tabArea;
+    }
+
+    private static final Set<String> MINING_MODES = Set.of("mining_3", "crystal_hollows", "mineshaft");
+    private static final Set<String> MINING_AREAS = Set.of("Dwarven Mines", "Crystal Hollows", "Glacite Mineshafts");
+
+    /** Dwarven Mines (incl. Glacite Tunnels), Crystal Hollows or a Glacite Mineshaft. */
+    static boolean inMiningArea() {
+        return MINING_MODES.contains(mode) || MINING_AREAS.contains(tabArea) || sidebarMineshaft;
+    }
+
+    private static String readTabArea(Minecraft mc) {
+        ClientPacketListener conn = mc.getConnection();
+        if (conn == null) return "";
+        for (PlayerInfo info : conn.getOnlinePlayers()) {
+            Component c = info.getTabListDisplayName();
+            if (c == null) continue;
+            String line = XsdChat.clean(c.getString()).trim();
+            if (line.startsWith("Area: ")) return line.substring(6).trim();
+        }
+        return "";
+    }
+
     static String gameType() {
         return gameType;
     }
@@ -50,6 +81,7 @@ final class HypixelLocation {
         gameType = "";
         mode = "";
         sidebarMineshaft = false;
+        tabArea = "";
         sidebarTimer = 0;
         askAt = System.currentTimeMillis() + ASK_DELAY_MS;
     }
@@ -60,6 +92,7 @@ final class HypixelLocation {
             Minecraft mc = Minecraft.getInstance();
             sidebarMineshaft = MineshaftShare.detectShaft(mc) != null
                     || MineshaftShare.scoreboardLines(mc).stream().anyMatch(l -> l.contains("Glacite Mineshafts"));
+            tabArea = readTabArea(mc);
         }
         if (askAt == 0 || System.currentTimeMillis() < askAt) return;
         askAt = 0;

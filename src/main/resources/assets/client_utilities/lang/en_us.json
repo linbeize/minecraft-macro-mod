@@ -140,7 +140,7 @@
   "macro_mod.online.join_tip": "Join / leave messages: %s",
   "macro_mod.online.join_tip.tooltip": "Show a line when someone joins or leaves XSDChat",
   "macro_mod.online.shaft_receive": "Receive Mineshaft shares: %s",
-  "macro_mod.online.shaft_receive.tooltip": "Show shared Glacite Mineshafts; click to ask to join",
+  "macro_mod.online.shaft_receive.tooltip": "Show shared Glacite Mineshafts; click to ask to join. Only shown in the Dwarven Mines, Crystal Hollows and Mineshafts; elsewhere you only get chat",
   "macro_mod.online.shaft_broadcast": "Broadcast my Mineshaft: %s",
   "macro_mod.online.shaft_broadcast.tooltip": "When you spawn a Mineshaft and enter it, share its type and corpses",
   "macro_mod.online.shaft_auto_invite": "Auto invite: %s",
