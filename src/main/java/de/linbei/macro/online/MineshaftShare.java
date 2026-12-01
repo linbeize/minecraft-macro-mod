@@ -325,23 +325,8 @@ public final class MineshaftShare {
         mc.player.sendSystemMessage(rule.copy().withStyle(click));
         mc.player.sendSystemMessage(Component.empty());
 
-        // Sound + on-screen title, in case chat is busy or hidden.
+        // A short ding; no on-screen title (too intrusive while mining).
         mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.5f));
-        showTitle(mc, Component.translatable("macro_mod.shaft.banner").withStyle(ChatFormatting.GOLD),
-                Component.translatable("macro_mod.shaft.available", Component.literal(host).withStyle(ChatFormatting.YELLOW), shaft)
-                        .withStyle(ChatFormatting.GREEN));
-    }
-
-    /**
-     * Shows a title like the server's /title does: the title fields on Gui moved after 26.1, but
-     * the vanilla title packets and their client handlers are the same in every version.
-     */
-    private static void showTitle(Minecraft mc, Component title, Component subtitle) {
-        var conn = mc.getConnection();
-        if (conn == null) return;
-        new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(5, 50, 15).handle(conn);
-        new net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket(subtitle).handle(conn);
-        new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(title).handle(conn);
     }
 
     private static void onJoinRequest(String player) {
