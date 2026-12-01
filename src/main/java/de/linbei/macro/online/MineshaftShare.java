@@ -257,7 +257,10 @@ public final class MineshaftShare {
         if (!XsdChat.isValidName(sender) || sender.equalsIgnoreCase(me)) return;
 
         if (msg.equals("0") || msg.startsWith("2_")) {
-            if (settings().shaftReceive) showAnnouncement(sender, msg.startsWith("2_") ? msg.substring(2) : null);
+            // Only where you could actually go: Dwarven Mines, Crystal Hollows or a Mineshaft.
+            if (settings().shaftReceive && HypixelLocation.inMiningArea()) {
+                showAnnouncement(sender, msg.startsWith("2_") ? msg.substring(2) : null);
+            }
         } else if (msg.equalsIgnoreCase("1_" + me)) {
             onJoinRequest(sender);
         } else if (msg.regionMatches(true, 0, "REJECT_" + me + "_", 0, me.length() + 8)) {
