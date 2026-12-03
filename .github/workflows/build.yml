@@ -47,11 +47,14 @@ jobs:
       - name: Inspect chat classes (temporary)
         shell: bash
         run: |
-          jar=$(find "$GRADLE_USER_HOME" .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | xargs\|merged\|minecraft-" | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/components/ChatComponent.class" && echo "{}"' | head -1)
+          jar=""
+          for f in $(find "$GRADLE_USER_HOME" .gradle -name "*.jar" 2>/dev/null | grep -i minecraft); do
+            if unzip -l "$f" 2>/dev/null | grep -q "net/minecraft/client/gui/components/ChatComponent.class"; then jar="$f"; break; fi
+          done
           echo "JAR=$jar"
-          [ -n "$jar" ] || { find "$GRADLE_USER_HOME" .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | head -20; exit 0; }
-          for c in net.minecraft.client.gui.components.ChatComponent net.minecraft.client.gui.screens.ChatScreen net.minecraft.client.GuiMessage net.minecraft.client.GuiMessage\$Line; do
+          if [ -z "$jar" ]; then find "$GRADLE_USER_HOME" .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | head -20; exit 0; fi
+          for c in net.minecraft.client.gui.components.ChatComponent net.minecraft.client.gui.screens.ChatScreen net.minecraft.client.GuiMessage 'net.minecraft.client.GuiMessage$Line'; do
             echo "===== $c"; javap -p -classpath "$jar" "$c" || true
           done
-          echo "===== bipush 100 / sipush in ChatComponent"
-          javap -p -c -classpath "$jar" net.minecraft.client.gui.components.ChatComponent | grep -nE "^  [a-z].*\(|bipush +100|sipush|getClickedComponentStyleAt|ldc" | head -120
+          echo "===== CODE ChatComponent"
+          javap -p -c -classpath "$jar" net.minecraft.client.gui.components.ChatComponent | grep -nE "^  [a-zA-Z].*\(|bipush +100|sipush|invokevirtual.*(size|removeLast|remove)" | head -150
