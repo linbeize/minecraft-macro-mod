@@ -43,3 +43,14 @@ jobs:
           name: minecraft-macro-mod-mc${{ matrix.mc }}
           path: build/libs/*.jar
           if-no-files-found: warn
+
+      - name: Inspect chat classes (temporary)
+        shell: bash
+        run: |
+          jar=$(find ~/.gradle/caches -name "*.jar" -path "*minecraft*" | grep -i "client\|merged\|minecraft-" | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/components/ChatComponent.class" && echo "{}"' | head -1)
+          echo "JAR=$jar"
+          for c in net.minecraft.client.gui.components.ChatComponent net.minecraft.client.gui.screens.ChatScreen net.minecraft.client.GuiMessage net.minecraft.client.GuiMessage\$Line; do
+            echo "===== $c"; javap -p -classpath "$jar" "$c" || true
+          done
+          echo "===== bipush 100 / sipush in ChatComponent"
+          javap -p -c -classpath "$jar" net.minecraft.client.gui.components.ChatComponent | grep -nE "^  [a-z].*\(|bipush +100|sipush|getClickedComponentStyleAt|ldc" | head -120
