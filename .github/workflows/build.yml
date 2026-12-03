@@ -51,7 +51,9 @@ jobs:
           mkdir -p inspect
           javap -p -constants -classpath "$jar" net.minecraft.client.gui.components.ChatComponent > inspect/ChatComponent.txt
           javap -p -c -classpath "$jar" net.minecraft.client.gui.components.ChatComponent > inspect/ChatComponent.code.txt
-          for c in net.minecraft.client.multiplayer.chat.GuiMessage 'net.minecraft.client.multiplayer.chat.GuiMessage$Line' net.minecraft.client.gui.ActiveTextCollector net.minecraft.client.gui.screens.ChatScreen 'net.minecraft.client.gui.components.ChatComponent$LineConsumer' 'net.minecraft.client.gui.components.ChatComponent$DisplayMode'; do
+          javap -p -c -classpath "$jar" 'net.minecraft.client.gui.ActiveTextCollector$ClickableStyleFinder' > inspect/ClickableStyleFinder.code.txt || true
+          javap -p -c -classpath "$jar" 'net.minecraft.client.gui.components.ChatComponent$ClickableTextOnlyGraphicsAccess' > inspect/ClickableTextOnly.code.txt || true
+          for c in 'net.minecraft.client.gui.ActiveTextCollector$Parameters' net.minecraft.client.multiplayer.chat.GuiMessage 'net.minecraft.client.multiplayer.chat.GuiMessage$Line' net.minecraft.client.gui.ActiveTextCollector net.minecraft.client.gui.screens.ChatScreen 'net.minecraft.client.gui.components.ChatComponent$LineConsumer' 'net.minecraft.client.gui.components.ChatComponent$DisplayMode'; do
             echo "===== $c" >> inspect/others.txt; javap -p -constants -classpath "$jar" "$c" >> inspect/others.txt 2>&1 || true
           done
           javap -p -c -classpath "$jar" net.minecraft.client.gui.screens.ChatScreen > inspect/ChatScreen.code.txt
