@@ -133,7 +133,7 @@
 
   "macro_mod.gui.online": "Skyblock",
   "macro_mod.gui.online.tooltip": "冰洞尸体高亮、XSDChat 实时聊天和冰洞分享（与 Skydiao 用户互通）",
-  "macro_mod.online.title": "Skyblock 功能",
+  "macro_mod.online.title": "聊天 / Skyblock 功能",
   "macro_mod.online.note": "聊天和冰洞分享使用 Skydiao 作者的 XSDChat 服务器，内容不加密",
   "macro_mod.online.irc": "实时聊天：%s",
   "macro_mod.online.irc.tooltip": "连接 XSDChat 服务器，用 /xsdc <消息> 和所有在线的 Skydiao / 本 mod 用户聊天",
@@ -201,5 +201,11 @@
   "macro_mod.shaft.closed": "冰洞入口已经关闭，不能再广播",
   "macro_mod.shaft.will_broadcast_now": "马上广播当前冰洞…",
 
-  "macro_mod.corpse.marked": "（附近已标出 %s 个，走近后会自动标出其余的）"
+  "macro_mod.corpse.marked": "（附近已标出 %s 个，走近后会自动标出其余的）",
+
+  "macro_mod.online.chat_copy": "右键复制聊天：%s",
+  "macro_mod.online.chat_copy.tooltip": "打开聊天栏后，右键点击任意一条消息即可复制整条消息的文字（不含颜色代码）",
+  "macro_mod.online.infinite_chat": "无限聊天记录：%s",
+  "macro_mod.online.infinite_chat.tooltip": "原版只保留最近 100 条聊天，开启后最多保留 50000 条，可以一直往上翻",
+  "macro_mod.chat.copied": "已复制：%s"
 }

@@ -51,6 +51,8 @@ public final class MacroSettings {
         s.shaftBroadcast = Boolean.parseBoolean(p.getProperty("shaftBroadcast", Boolean.toString(s.shaftBroadcast)));
         s.shaftAutoInvite = Boolean.parseBoolean(p.getProperty("shaftAutoInvite", Boolean.toString(s.shaftAutoInvite)));
         s.corpseHighlight = Boolean.parseBoolean(p.getProperty("corpseHighlight", Boolean.toString(s.corpseHighlight)));
+        s.chatCopy = Boolean.parseBoolean(p.getProperty("chatCopy", Boolean.toString(s.chatCopy)));
+        s.infiniteChat = Boolean.parseBoolean(p.getProperty("infiniteChat", Boolean.toString(s.infiniteChat)));
         return s;
     }
 
@@ -72,6 +74,8 @@ public final class MacroSettings {
             p.setProperty("shaftBroadcast", Boolean.toString(s.shaftBroadcast));
             p.setProperty("shaftAutoInvite", Boolean.toString(s.shaftAutoInvite));
             p.setProperty("corpseHighlight", Boolean.toString(s.corpseHighlight));
+            p.setProperty("chatCopy", Boolean.toString(s.chatCopy));
+            p.setProperty("infiniteChat", Boolean.toString(s.infiniteChat));
             if (s.lastScript != null) p.setProperty("lastScript", s.lastScript);
             try (OutputStream out = Files.newOutputStream(FILE)) {
                 p.store(out, "Macro mod settings (hotkeys live in options.txt)");
@@ -114,5 +118,9 @@ public final class MacroSettings {
         public boolean shaftAutoInvite = false;
         /** Glowing outline on Mineshaft corpses and Littlefoot. */
         public boolean corpseHighlight = false;
+        /** Right-click a chat line to copy the message. */
+        public boolean chatCopy = true;
+        /** Keep up to ChatTools.LONG_HISTORY chat messages instead of vanilla 100. */
+        public boolean infiniteChat = true;
     }
 }

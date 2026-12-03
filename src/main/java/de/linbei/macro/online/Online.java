@@ -67,11 +67,23 @@ public final class Online {
 
     // ================================================================== settings
 
-    public enum Option { CORPSE, IRC, JOIN_TIP, SHAFT_RECEIVE, SHAFT_BROADCAST, SHAFT_AUTO_INVITE }
+    public enum Option {
+        CHAT_COPY(false), INFINITE_CHAT(false), CORPSE(false), IRC(false),
+        JOIN_TIP(true), SHAFT_RECEIVE(true), SHAFT_BROADCAST(true), SHAFT_AUTO_INVITE(true);
+
+        /** Only usable while live chat (XSDChat) is on. */
+        public final boolean needsIrc;
+
+        Option(boolean needsIrc) {
+            this.needsIrc = needsIrc;
+        }
+    }
 
     public static boolean get(Option o) {
         MacroSettings.Settings s = settings();
         return switch (o) {
+            case CHAT_COPY -> s.chatCopy;
+            case INFINITE_CHAT -> s.infiniteChat;
             case CORPSE -> s.corpseHighlight;
             case IRC -> s.ircEnabled;
             case JOIN_TIP -> s.ircJoinTip;
@@ -89,6 +101,8 @@ public final class Online {
                 XsdChat.setEnabled(on);
                 if (!on) channel = false;
             }
+            case CHAT_COPY -> s.chatCopy = on;
+            case INFINITE_CHAT -> s.infiniteChat = on;
             case CORPSE -> s.corpseHighlight = on;
             case JOIN_TIP -> s.ircJoinTip = on;
             case SHAFT_RECEIVE -> s.shaftReceive = on;

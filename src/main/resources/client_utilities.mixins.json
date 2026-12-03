@@ -4,6 +4,9 @@
   "package": "de.linbei.macro.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "ChatComponentAccessor",
+    "ChatHistoryMixin",
+    "ChatScreenCopyMixin",
     "EntityTurnMixin"
   ],
   "injectors": {
