@@ -133,7 +133,7 @@
 
   "macro_mod.gui.online": "Skyblock",
   "macro_mod.gui.online.tooltip": "Mineshaft corpse highlight, XSDChat live chat and Mineshaft sharing (shared with Skydiao users)",
-  "macro_mod.online.title": "Skyblock features",
+  "macro_mod.online.title": "Chat / Skyblock features",
   "macro_mod.online.note": "Chat and Mineshaft sharing use the Skydiao author's XSDChat server, unencrypted",
   "macro_mod.online.irc": "Live chat: %s",
   "macro_mod.online.irc.tooltip": "Connect to the XSDChat server and talk to everyone online with /xsdc <message>",
@@ -201,5 +201,11 @@
   "macro_mod.shaft.closed": "The Mineshaft entrance has closed; it can't be shared anymore",
   "macro_mod.shaft.will_broadcast_now": "Sharing this Mineshaft...",
 
-  "macro_mod.corpse.marked": "(%s marked nearby; the rest get marked as you get closer)"
+  "macro_mod.corpse.marked": "(%s marked nearby; the rest get marked as you get closer)",
+
+  "macro_mod.online.chat_copy": "Right-click to copy chat: %s",
+  "macro_mod.online.chat_copy.tooltip": "With chat open, right-click any message to copy its text (without colour codes)",
+  "macro_mod.online.infinite_chat": "Unlimited chat history: %s",
+  "macro_mod.online.infinite_chat.tooltip": "Vanilla keeps the last 100 chat messages; this keeps up to 50000 so you can scroll back",
+  "macro_mod.chat.copied": "Copied: %s"
 }

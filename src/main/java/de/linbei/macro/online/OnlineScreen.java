@@ -25,19 +25,27 @@ public class OnlineScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = (this.width - W) / 2;
+        // Two columns (chat & corpses | XSDChat & Mineshaft sharing) when there is room, else one.
+        boolean twoCols = this.width >= 2 * W + 30;
+        int colW = twoCols ? W : Math.min(W, this.width - 20);
+        int leftX = twoCols ? this.width / 2 - colW - 5 : (this.width - colW) / 2;
+        int rightX = twoCols ? this.width / 2 + 5 : leftX;
         int y = 44;
+        int rightY = 44;
         for (Online.Option o : Online.Option.values()) {
+            boolean right = o.ordinal() >= Online.Option.IRC.ordinal();
+            if (twoCols && right && o == Online.Option.IRC) y = rightY;
+            if (!twoCols && o == Online.Option.IRC) y += 8; // gap before the online group
             String key = "macro_mod.online." + o.name().toLowerCase();
             Button b = Button.builder(Component.empty(), btn -> {
                         Online.set(o, !Online.get(o));
                         refresh();
                     })
-                    .bounds(x, y, W, 20)
+                    .bounds(right ? rightX : leftX, y, colW, 20)
                     .tooltip(Tooltip.create(Component.translatable(key + ".tooltip")))
                     .build();
             buttons.put(o, addRenderableWidget(b));
-            y += o == Online.Option.JOIN_TIP || o == Online.Option.CORPSE ? 32 : 24;
+            y += o == Online.Option.IRC ? 28 : 24;
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds((this.width - 100) / 2, this.height - 28, 100, 20).build());
@@ -48,7 +56,7 @@ public class OnlineScreen extends Screen {
         boolean irc = Online.get(Online.Option.IRC);
         buttons.forEach((o, b) -> {
             b.setMessage(Component.translatable("macro_mod.online." + o.name().toLowerCase(), MacroModClient.onOff(Online.get(o))));
-            if (o != Online.Option.IRC && o != Online.Option.CORPSE) b.active = irc;
+            if (o.needsIrc) b.active = irc;
         });
         buttons.get(Online.Option.SHAFT_AUTO_INVITE).active = irc && Online.get(Online.Option.SHAFT_BROADCAST);
     }
