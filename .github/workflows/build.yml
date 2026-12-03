@@ -48,9 +48,15 @@ jobs:
         shell: bash
         run: |
           jar=$(ls .gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/*.jar | grep -v sources | head -1)
-          echo "JAR=$jar"
-          for c in net.minecraft.client.gui.components.ChatComponent net.minecraft.client.gui.screens.ChatScreen net.minecraft.client.GuiMessage 'net.minecraft.client.GuiMessage$Line'; do
-            echo "===== $c"; javap -p -classpath "$jar" "$c" || true
+          mkdir -p inspect
+          javap -p -constants -classpath "$jar" net.minecraft.client.gui.components.ChatComponent > inspect/ChatComponent.txt
+          javap -p -c -classpath "$jar" net.minecraft.client.gui.components.ChatComponent > inspect/ChatComponent.code.txt
+          for c in net.minecraft.client.multiplayer.chat.GuiMessage 'net.minecraft.client.multiplayer.chat.GuiMessage$Line' net.minecraft.client.gui.ActiveTextCollector net.minecraft.client.gui.screens.ChatScreen 'net.minecraft.client.gui.components.ChatComponent$LineConsumer' 'net.minecraft.client.gui.components.ChatComponent$DisplayMode'; do
+            echo "===== $c" >> inspect/others.txt; javap -p -constants -classpath "$jar" "$c" >> inspect/others.txt 2>&1 || true
           done
-          echo "===== CODE ChatComponent"
-          javap -p -c -classpath "$jar" net.minecraft.client.gui.components.ChatComponent | grep -nE "^  [a-zA-Z].*\(|bipush +100|sipush" | head -150
+          javap -p -c -classpath "$jar" net.minecraft.client.gui.screens.ChatScreen > inspect/ChatScreen.code.txt
+      - name: Upload inspection (temporary)
+        uses: actions/upload-artifact@v4
+        with:
+          name: inspect-mc${{ matrix.mc }}
+          path: inspect/
