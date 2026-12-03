@@ -47,8 +47,9 @@ jobs:
       - name: Inspect chat classes (temporary)
         shell: bash
         run: |
-          jar=$(find ~/.gradle/caches -name "*.jar" -path "*minecraft*" | grep -i "client\|merged\|minecraft-" | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/components/ChatComponent.class" && echo "{}"' | head -1)
+          jar=$(find "$GRADLE_USER_HOME" .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | xargs\|merged\|minecraft-" | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/gui/components/ChatComponent.class" && echo "{}"' | head -1)
           echo "JAR=$jar"
+          [ -n "$jar" ] || { find "$GRADLE_USER_HOME" .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | head -20; exit 0; }
           for c in net.minecraft.client.gui.components.ChatComponent net.minecraft.client.gui.screens.ChatScreen net.minecraft.client.GuiMessage net.minecraft.client.GuiMessage\$Line; do
             echo "===== $c"; javap -p -classpath "$jar" "$c" || true
           done
