@@ -47,14 +47,10 @@ jobs:
       - name: Inspect chat classes (temporary)
         shell: bash
         run: |
-          jar=""
-          for f in $(find "$GRADLE_USER_HOME" .gradle -name "*.jar" 2>/dev/null | grep -i minecraft); do
-            if unzip -l "$f" 2>/dev/null | grep -q "net/minecraft/client/gui/components/ChatComponent.class"; then jar="$f"; break; fi
-          done
+          jar=$(ls .gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/*.jar | grep -v sources | head -1)
           echo "JAR=$jar"
-          if [ -z "$jar" ]; then find "$GRADLE_USER_HOME" .gradle -name "*.jar" 2>/dev/null | grep -i minecraft | head -20; exit 0; fi
           for c in net.minecraft.client.gui.components.ChatComponent net.minecraft.client.gui.screens.ChatScreen net.minecraft.client.GuiMessage 'net.minecraft.client.GuiMessage$Line'; do
             echo "===== $c"; javap -p -classpath "$jar" "$c" || true
           done
           echo "===== CODE ChatComponent"
-          javap -p -c -classpath "$jar" net.minecraft.client.gui.components.ChatComponent | grep -nE "^  [a-zA-Z].*\(|bipush +100|sipush|invokevirtual.*(size|removeLast|remove)" | head -150
+          javap -p -c -classpath "$jar" net.minecraft.client.gui.components.ChatComponent | grep -nE "^  [a-zA-Z].*\(|bipush +100|sipush" | head -150
