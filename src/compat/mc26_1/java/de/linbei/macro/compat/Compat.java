@@ -17,4 +17,13 @@ public final class Compat {
     public static void setScreen(Minecraft mc, Screen screen) {
         mc.setScreen(screen);
     }
+
+    /** The chat component (on Gui in 26.1, on Gui.hud from 26.2). */
+    public static net.minecraft.client.gui.components.ChatComponent chat(Minecraft mc) {
+        return mc.gui.getChat();
+    }
+
+    public static int guiTicks(Minecraft mc) {
+        return mc.gui.getGuiTicks();
+    }
 }

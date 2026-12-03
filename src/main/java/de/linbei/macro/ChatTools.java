@@ -1,5 +1,6 @@
 package de.linbei.macro;
 
+import de.linbei.macro.compat.Compat;
 import de.linbei.macro.mixin.ChatComponentAccessor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -36,10 +37,10 @@ public final class ChatTools {
      * Returns false if there is no message there, so the click falls through to vanilla.
      */
     public static boolean copyAt(Minecraft mc, double mouseX, double mouseY) {
-        ChatComponent chat = mc.gui.getChat();
+        ChatComponent chat = Compat.chat(mc);
         LineFinder finder = new LineFinder(mc.font, (float) mouseX, (float) mouseY);
         // Same call vanilla uses to find a clicked link, so positions always match the rendering.
-        chat.captureClickableText(finder, mc.getWindow().getGuiScaledHeight(), mc.gui.getGuiTicks(),
+        chat.captureClickableText(finder, mc.getWindow().getGuiScaledHeight(), Compat.guiTicks(mc),
                 ChatComponent.DisplayMode.FOREGROUND);
         if (finder.hit == null) return false;
 
