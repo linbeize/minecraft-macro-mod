@@ -97,7 +97,7 @@
   "macro_mod.chevents.ends_in": "%s left",
   "macro_mod.chevents.starts_in": "in %s",
   "macro_mod.chevents.toggle": "Overlay: %s",
-  "macro_mod.chevents.toggle.tooltip": "Show the mining events overlay in game. Data is fetched from api.soopy.dev about once a minute while it is on.",
+  "macro_mod.chevents.toggle.tooltip": "Shows mining events only in the Dwarven Mines, Crystal Hollows and Mineshafts; hidden elsewhere. Fetches from api.soopy.dev about once a minute while shown",
   "macro_mod.chevents.reset": "Reset position",
   "macro_mod.chevents.drag_hint": "Drag the box to move it",
   "macro_mod.chevents.off_hint": "Overlay is off - turn it on to show it in game (you can still move it)",

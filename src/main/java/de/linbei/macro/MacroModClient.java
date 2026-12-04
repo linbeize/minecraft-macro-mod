@@ -116,7 +116,8 @@ public class MacroModClient implements ClientModInitializer {
         ENGINE.tick(client);
         de.linbei.macro.online.Online.tick(client);
         // Also fetch while the position editor is open, so its preview has real data.
-        ChEvents.tick((settings.chEvents && client.level != null) || Compat.screen(client) instanceof ChEventsScreen);
+        ChEvents.tick((settings.chEvents && client.level != null && de.linbei.macro.online.Online.inMiningArea())
+                || Compat.screen(client) instanceof ChEventsScreen);
     }
 
     // ------------------------------------------------------------------ shared actions (keys, commands, GUI)

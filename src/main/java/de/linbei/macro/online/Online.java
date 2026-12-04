@@ -55,7 +55,7 @@ public final class Online {
         }
         MacroSettings.Settings s = settings();
         boolean shaft = s.ircEnabled && (s.shaftBroadcast || s.shaftReceive);
-        HypixelLocation.tick(shaft || s.corpseHighlight);
+        HypixelLocation.tick(shaft || s.corpseHighlight || s.chEvents);
         Tasks.tick();
         if (s.ircEnabled) MineshaftShare.tick();
         MineshaftCorpses.tick(mc);
@@ -134,6 +134,11 @@ public final class Online {
         if (msg.isEmpty()) return false;
         if (msg.length() > 256) msg = msg.substring(0, 256);
         return XsdChat.sendOrWarn("chat", msg);
+    }
+
+    /** Dwarven Mines (incl. Glacite Tunnels), Crystal Hollows or a Glacite Mineshaft. */
+    public static boolean inMiningArea() {
+        return HypixelLocation.inMiningArea();
     }
 
     public static Component statusText() {
