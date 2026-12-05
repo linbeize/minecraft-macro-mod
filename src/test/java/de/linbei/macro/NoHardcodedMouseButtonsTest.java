@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * InputConstants.MOUSE_BUTTON_* instead.
  */
 class NoHardcodedMouseButtonsTest {
-    private static final Pattern LITERAL = Pattern.compile("button\(\)\s*[!=]=\s*\d");
+    private static final Pattern LITERAL = Pattern.compile("button[(][)]\\s*[!=]=\\s*[0-9]");
 
     @Test
     void noLiteralMouseButtonComparisons() throws IOException {
