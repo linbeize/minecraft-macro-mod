@@ -1,5 +1,6 @@
 package de.linbei.macro;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.linbei.macro.compat.Compat;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -56,7 +57,8 @@ public class ChEventsScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
         double mx = event.x(), my = event.y();
-        if (event.button() == 0 && mx >= box[0] && mx < box[0] + box[2] && my >= box[1] && my < box[1] + box[3]) {
+        // Not 0: 26.3 uses SDL3 button numbers (left = 1); the constant is right for each version.
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && mx >= box[0] && mx < box[0] + box[2] && my >= box[1] && my < box[1] + box[3]) {
             dragging = true;
             grabX = mx - box[0];
             grabY = my - box[1];
