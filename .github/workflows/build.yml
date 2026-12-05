@@ -43,3 +43,19 @@ jobs:
           name: minecraft-macro-mod-mc${{ matrix.mc }}
           path: build/libs/*.jar
           if-no-files-found: warn
+
+      - name: Inspect mouse dispatch (temporary)
+        shell: bash
+        run: |
+          jar=$(ls .gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/*.jar | grep -v sources | head -1)
+          mkdir -p inspect
+          javap -p -c -classpath "$jar" net.minecraft.client.MouseHandler > inspect/MouseHandler.code.txt || true
+          javap -p -c -classpath "$jar" net.minecraft.client.gui.components.events.ContainerEventHandler > inspect/ContainerEventHandler.code.txt || true
+          javap -p -c -classpath "$jar" net.minecraft.client.gui.components.events.AbstractContainerEventHandler > inspect/AbstractContainerEventHandler.code.txt || true
+          javap -p -classpath "$jar" net.minecraft.client.gui.screens.Screen > inspect/Screen.txt || true
+          javap -p -classpath "$jar" net.minecraft.client.gui.components.events.GuiEventListener > inspect/GuiEventListener.txt || true
+      - name: Upload inspection (temporary)
+        uses: actions/upload-artifact@v4
+        with:
+          name: inspect-mc${{ matrix.mc }}
+          path: inspect/
