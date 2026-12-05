@@ -1,5 +1,6 @@
 package de.linbei.macro.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import de.linbei.macro.ChatTools;
 import de.linbei.macro.MacroModClient;
 import net.minecraft.client.Minecraft;
@@ -15,7 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ChatScreenCopyMixin {
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
     private void macroMod$copyOnRightClick(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
-        if (event.button() != 1 || !MacroModClient.settings().chatCopy) return;
+        // Not 1: on 26.3 (SDL3) 1 is the LEFT button and right is 3; use the per-version constant.
+        if (event.button() != InputConstants.MOUSE_BUTTON_RIGHT || !MacroModClient.settings().chatCopy) return;
         if (ChatTools.copyAt(Minecraft.getInstance(), event.x(), event.y())) cir.setReturnValue(true);
     }
 }
