@@ -1,6 +1,6 @@
-# Client Utilities (Fabric 26.1)
+# Client Utilities (Fabric 26.2 / 26.3)
 
-一个用于 Minecraft Fabric **26.1** 的客户端宏模组：脚本循环、游戏内编辑器、热键控制与状态 HUD。
+一个用于 Minecraft Fabric **26.2 / 26.3** 的客户端宏模组：脚本循环、游戏内编辑器、热键控制与状态 HUD。
 
 > ⚠️ 很多服务器禁止使用自动化宏，使用前请确认服务器规则。
 
@@ -69,7 +69,7 @@
 
 移植自 [Skydiao](https://github.com/SuperShadiao/skydiao)（MIT）。**默认全部关闭**；在宏管理器底栏“Skyblock”或 `/mmacro online` 中设置。
 
-- **冰洞尸体高亮**：和 Skydiao 一样，在 Glacite Mineshaft 里用隔墙可见的方框（线框 + 半透明填充）标出尸体（蓝 Lapis / 金 Umber / 灰 Tungsten / 青 Vanguard），Littlefoot 为青色方框加追踪线；进入后在聊天栏汇总尸体数量；右键过的尸体不再显示。不需要开启实时聊天。**隔墙方框支持 MC 26.1 和 26.3**（26.2 暂时只有聊天栏汇总）
+- **冰洞尸体高亮**：和 Skydiao 一样，在 Glacite Mineshaft 里用隔墙可见的方框（线框 + 半透明填充）标出尸体（蓝 Lapis / 金 Umber / 灰 Tungsten / 青 Vanguard），Littlefoot 为青色方框加追踪线；进入后在聊天栏汇总尸体数量；右键过的尸体不再显示。不需要开启实时聊天。**隔墙方框支持 MC 26.3**（26.2 只有聊天栏汇总）
 - 实时聊天和冰洞分享使用 Skydiao 作者的 XSDChat 服务器，可以和 Skydiao 用户互通
 
 - **实时聊天**：`/xsdc <消息>` 发送一条；只输入 `/xsdc` 进入 / 退出聊天频道（频道内直接打字就发到 XSDChat，命令不受影响）；`/mmacro irc on|off` 开关，`/mmacro irc block <玩家>` 屏蔽 / 取消屏蔽。加入时标识为 `linbeimod <版本>`
@@ -87,6 +87,13 @@
 - **右键复制聊天**：打开聊天栏，右键点击任意一条消息，复制整条消息的文字（不含颜色代码），动作栏会提示已复制
 - **无限聊天记录**：原版只保留最近 100 条，开启后最多保留 50000 条
 
+## 检查更新
+
+游戏启动时在后台检查一次 GitHub 上的最新 Release，有新版本时，进入世界后在聊天栏提示，可点击打开发布页或直接下载对应 MC 版本的 jar。
+
+- `/mmacro update` 随时手动检查
+- 设置界面里的“自动检查更新”可以关闭（默认开启）
+
 ## 文件
 
 - 脚本：`config/macro_mod/scripts/<名称>.txt`
@@ -96,7 +103,6 @@
 
 | Minecraft | 下载的 jar | Fabric Loader | Fabric API |
 | --- | --- | --- | --- |
-| 26.1 | `client-utilities-<版本>+mc26.1.jar` | ≥ 0.19.2 | 需要 |
 | 26.2 | `client-utilities-<版本>+mc26.2.jar` | ≥ 0.18.4 | 需要 |
 | 26.3 | `client-utilities-<版本>+mc26.3.jar` | ≥ 0.19.3 | 需要 |
 
@@ -107,7 +113,7 @@
 需要 Java 25，项目自带 Gradle Wrapper：
 
 ```bash
-./gradlew build -Pmc=26.1   # 或 26.2 / 26.3，默认 26.1
+./gradlew build -Pmc=26.3   # 或 26.2，默认 26.3
 ```
 
 产物在 `build/libs/`。共享代码在 `src/main`，各版本差异集中在 `src/compat/mc26_x/.../Compat.java`。

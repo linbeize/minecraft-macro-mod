@@ -68,7 +68,7 @@ public final class Online {
     // ================================================================== settings
 
     public enum Option {
-        CHAT_COPY(false), INFINITE_CHAT(false), CORPSE(false), IRC(false),
+        CHAT_COPY(false), INFINITE_CHAT(false), CORPSE(false), UPDATE_CHECK(false), IRC(false),
         JOIN_TIP(true), SHAFT_RECEIVE(true), SHAFT_BROADCAST(true), SHAFT_AUTO_INVITE(true);
 
         /** Only usable while live chat (XSDChat) is on. */
@@ -83,6 +83,7 @@ public final class Online {
         MacroSettings.Settings s = settings();
         return switch (o) {
             case CHAT_COPY -> s.chatCopy;
+            case UPDATE_CHECK -> s.updateCheck;
             case INFINITE_CHAT -> s.infiniteChat;
             case CORPSE -> s.corpseHighlight;
             case IRC -> s.ircEnabled;
@@ -102,6 +103,7 @@ public final class Online {
                 if (!on) channel = false;
             }
             case CHAT_COPY -> s.chatCopy = on;
+            case UPDATE_CHECK -> s.updateCheck = on;
             case INFINITE_CHAT -> s.infiniteChat = on;
             case CORPSE -> s.corpseHighlight = on;
             case JOIN_TIP -> s.ircJoinTip = on;
@@ -177,6 +179,10 @@ public final class Online {
                     })));
 
             LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommands.literal("mmacro")
+                    .then(ClientCommands.literal("update").executes(ctx -> {
+                        de.linbei.macro.UpdateChecker.checkNow();
+                        return 1;
+                    }))
                     .then(ClientCommands.literal("online").executes(ctx -> {
                         Minecraft mc = ctx.getSource().getClient();
                         mc.execute(() -> Compat.setScreen(mc, new OnlineScreen(null)));

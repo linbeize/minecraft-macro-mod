@@ -52,7 +52,7 @@
   "macro_mod.parse.for_without_next": "For 缺少对应的 Next",
   "macro_mod.parse.next_without_for": "Next 缺少对应的 For",
 
-  "macro_mod.cmd.help": "/mmacro start | pause | stop | status | list | gui | load <名称> | save <名称> | set <命令; 命令; ...> | repeat on|off | aimlock on|off | hud on|off | chevents [on|off] | where",
+  "macro_mod.cmd.help": "/mmacro start | pause | stop | status | list | gui | load <名称> | save <名称> | set <命令; 命令; ...> | repeat on|off | aimlock on|off | hud on|off | chevents [on|off] | online | update | where",
 
   "macro_mod.gui.title": "宏管理器",
   "macro_mod.gui.scripts": "脚本（%s）",
@@ -207,5 +207,14 @@
   "macro_mod.online.chat_copy.tooltip": "打开聊天栏后，右键点击任意一条消息即可复制整条消息的文字（不含颜色代码）",
   "macro_mod.online.infinite_chat": "无限聊天记录：%s",
   "macro_mod.online.infinite_chat.tooltip": "原版只保留最近 100 条聊天，开启后最多保留 50000 条，可以一直往上翻",
-  "macro_mod.chat.copied": "已复制：%s"
+  "macro_mod.chat.copied": "已复制：%s",
+
+  "macro_mod.online.update_check": "自动检查更新：%s",
+  "macro_mod.online.update_check.tooltip": "游戏启动时从 GitHub 检查一次有没有新版本，有的话进入世界后在聊天栏提示。也可以随时用 /mmacro update 手动检查",
+  "macro_mod.update.checking": "正在检查更新…",
+  "macro_mod.update.available": "有新版本 %s（当前 %s）",
+  "macro_mod.update.open_page": "打开发布页",
+  "macro_mod.update.download": "下载 jar",
+  "macro_mod.update.latest": "已经是最新版本（%s）",
+  "macro_mod.update.failed": "检查更新失败（无法连接 GitHub）"
 }
