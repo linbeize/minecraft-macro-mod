@@ -52,7 +52,7 @@
   "macro_mod.parse.for_without_next": "For 缺少对应的 Next",
   "macro_mod.parse.next_without_for": "Next 缺少对应的 For",
 
-  "macro_mod.cmd.help": "/mmacro start | pause | stop | status | list | gui | load <名称> | save <名称> | set <命令; 命令; ...> | repeat on|off | aimlock on|off | hud on|off | chevents [on|off] | online | update | where",
+  "macro_mod.cmd.help": "/mmacro start | pause | stop | status | list | gui | load <名称> | save <名称> | set <命令; 命令; ...> | repeat on|off | aimlock on|off | hud on|off | chevents [on|off] | online | pc [on|off|ignore <player>] | update | where",
 
   "macro_mod.gui.title": "宏管理器",
   "macro_mod.gui.scripts": "脚本（%s）",
@@ -216,5 +216,16 @@
   "macro_mod.update.open_page": "打开发布页",
   "macro_mod.update.download": "下载 jar",
   "macro_mod.update.latest": "已经是最新版本（%s）",
-  "macro_mod.update.failed": "检查更新失败（无法连接 GitHub）"
+  "macro_mod.update.failed": "检查更新失败（无法连接 GitHub）",
+
+  "macro_mod.online.party_cmds": "队伍聊天指令：%s",
+  "macro_mod.online.party_cmds.tooltip": "队友在队伍聊天里发 !warp / !allinv / !ping / !tps / !pt 时，你的客户端自动执行对应命令（warp、allinv、pt 只在你是队长时）。屏蔽某人：/mmacro pc ignore <玩家>",
+  "macro_mod.online.party_transfer": "!pt 转让队长：%s",
+  "macro_mod.online.party_transfer.tooltip": "队友发 !pt / !ptme / !transfer 时把队长转给他。队伍里有不熟的人时建议关闭",
+  "macro_mod.pc.running": "执行 %s（%s 的指令）",
+  "macro_mod.pc.ignored_sender": "已忽略 %s 的队伍指令（在屏蔽列表中）",
+  "macro_mod.pc.tps_unknown": "TPS 还在统计中，稍后再试",
+  "macro_mod.pc.ignored": "已屏蔽 %s 的队伍指令",
+  "macro_mod.pc.unignored": "已取消屏蔽 %s",
+  "macro_mod.pc.status": "队伍聊天指令：%s　当前队长：%s　我是队长：%s　屏蔽：%s"
 }

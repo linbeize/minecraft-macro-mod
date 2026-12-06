@@ -32,6 +32,7 @@ public final class Online {
             String text = XsdChat.clean(message.getString());
             if (HypixelLocation.onChat(text)) return false;
             if (settings().ircEnabled) MineshaftShare.onChat(text);
+            if (Minecraft.getInstance().player != null) PartyCommands.onChat(text, Minecraft.getInstance().getUser().getName());
             return true;
         });
         // Channel mode: divert plain chat to XSDChat. Never let it fall through to the server
@@ -59,6 +60,7 @@ public final class Online {
         Tasks.tick();
         if (s.ircEnabled) MineshaftShare.tick();
         MineshaftCorpses.tick(mc);
+        PartyCommands.tick(mc);
     }
 
     private static MacroSettings.Settings settings() {
@@ -68,7 +70,8 @@ public final class Online {
     // ================================================================== settings
 
     public enum Option {
-        CHAT_COPY(false), INFINITE_CHAT(false), CORPSE(false), UPDATE_CHECK(false), IRC(false),
+        CHAT_COPY(false), INFINITE_CHAT(false), PARTY_CMDS(false), PARTY_TRANSFER(false), CORPSE(false), UPDATE_CHECK(false),
+        IRC(false),
         JOIN_TIP(true), SHAFT_RECEIVE(true), SHAFT_BROADCAST(true), SHAFT_AUTO_INVITE(true);
 
         /** Only usable while live chat (XSDChat) is on. */
@@ -84,6 +87,8 @@ public final class Online {
         return switch (o) {
             case CHAT_COPY -> s.chatCopy;
             case UPDATE_CHECK -> s.updateCheck;
+            case PARTY_CMDS -> s.partyCommands;
+            case PARTY_TRANSFER -> s.partyTransfer;
             case INFINITE_CHAT -> s.infiniteChat;
             case CORPSE -> s.corpseHighlight;
             case IRC -> s.ircEnabled;
@@ -104,6 +109,8 @@ public final class Online {
             }
             case CHAT_COPY -> s.chatCopy = on;
             case UPDATE_CHECK -> s.updateCheck = on;
+            case PARTY_CMDS -> s.partyCommands = on;
+            case PARTY_TRANSFER -> s.partyTransfer = on;
             case INFINITE_CHAT -> s.infiniteChat = on;
             case CORPSE -> s.corpseHighlight = on;
             case JOIN_TIP -> s.ircJoinTip = on;
@@ -179,6 +186,12 @@ public final class Online {
                     })));
 
             LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommands.literal("mmacro")
+                    .then(ClientCommands.literal("pc")
+                            .executes(ctx -> partyReply(PartyCommands.status(Minecraft.getInstance().getUser().getName())))
+                            .then(ClientCommands.literal("on").executes(ctx -> { set(Option.PARTY_CMDS, true); return partyReply(PartyCommands.status(Minecraft.getInstance().getUser().getName())); }))
+                            .then(ClientCommands.literal("off").executes(ctx -> { set(Option.PARTY_CMDS, false); return partyReply(PartyCommands.status(Minecraft.getInstance().getUser().getName())); }))
+                            .then(ClientCommands.literal("ignore").then(ClientCommands.argument("player", StringArgumentType.word())
+                                    .executes(ctx -> partyReply(PartyCommands.toggleIgnore(StringArgumentType.getString(ctx, "player")))))))
                     .then(ClientCommands.literal("update").executes(ctx -> {
                         de.linbei.macro.UpdateChecker.checkNow();
                         return 1;
@@ -216,6 +229,14 @@ public final class Online {
             java.util.function.Function<String, Component> action) {
         return ClientCommands.argument("player", StringArgumentType.word())
                 .executes(ctx -> reply(ctx, action.apply(StringArgumentType.getString(ctx, "player"))));
+    }
+
+    private static int partyReply(Component msg) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            mc.player.sendSystemMessage(Component.literal("[Party] ").withStyle(ChatFormatting.LIGHT_PURPLE).append(msg));
+        }
+        return 1;
     }
 
     private static int reply(CommandContext<FabricClientCommandSource> ctx, Component msg) {

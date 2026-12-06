@@ -1,0 +1,244 @@
+package de.linbei.macro.online;
+
+import de.linbei.macro.MacroModClient;
+import de.linbei.macro.MacroSettings;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Party chat commands, like SkyHanni's (own implementation): party members type e.g. "!warp" in
+ * party chat and, if you lead the party, your client runs the matching /p command.
+ * <pre>
+ *   !pt !ptme !transfer   -> /p transfer &lt;sender&gt;   (leader only)
+ *   !pw !warp !warpus     -> /p warp                 (leader only, 5 s cooldown)
+ *   !allinv !allinvite    -> /p settings allinvite   (leader only, 2 s cooldown)
+ *   !ping                 -> your ping in party chat (3 s cooldown)
+ *   !tps                  -> server TPS in party chat (3 s cooldown)
+ * </pre>
+ * "." and "?" work as prefixes too. Your own messages never trigger anything; ignored players
+ * (/mmacro pc ignore) are skipped.
+ */
+public final class PartyCommands {
+    enum Action { TRANSFER, WARP, ALLINVITE, PING, TPS }
+
+    record Spec(Action action, boolean leaderOnly, long cooldownMs) {}
+
+    private static final Map<String, Spec> COMMANDS = Map.ofEntries(
+            Map.entry("pt", new Spec(Action.TRANSFER, true, 0)),
+            Map.entry("ptme", new Spec(Action.TRANSFER, true, 0)),
+            Map.entry("transfer", new Spec(Action.TRANSFER, true, 0)),
+            Map.entry("pw", new Spec(Action.WARP, true, 5_000)),
+            Map.entry("warp", new Spec(Action.WARP, true, 5_000)),
+            Map.entry("warpus", new Spec(Action.WARP, true, 5_000)),
+            Map.entry("allinv", new Spec(Action.ALLINVITE, true, 2_000)),
+            Map.entry("allinvite", new Spec(Action.ALLINVITE, true, 2_000)),
+            Map.entry("ping", new Spec(Action.PING, false, 3_000)),
+            Map.entry("tps", new Spec(Action.TPS, false, 3_000)));
+
+    /** "Party > [MVP+] Name: message" (formatting already stripped). */
+    private static final Pattern PARTY_CHAT = Pattern.compile("^Party > (?:\\[[^\\]]+\\] )*([A-Za-z0-9_]{1,16})[^:]*: (.*)$");
+
+    // ---- leader tracking (Hypixel system messages, formatting stripped)
+    private static final Pattern JOINED_THEIRS = Pattern.compile("^You have joined (.+?)'s? party!$");
+    private static final Pattern LEADER_LINE = Pattern.compile("^Party Leader: (.+?)(?: ●.*)?$");
+    private static final Pattern TRANSFERRED = Pattern.compile("^The party was transferred to (.+?) (?:by|because) ");
+    private static final Pattern SOMEONE_JOINED = Pattern.compile("^(.+?) joined the party\\.$");
+    private static final Pattern FINDER_JOINED = Pattern.compile("^Party Finder > .+ joined the (?:dungeon )?group!");
+    private static final Pattern PARTY_GONE = Pattern.compile(
+            "^(?:.+ has disbanded the party!|You left the party\\.|You have been kicked from the party by .*"
+                    + "|The party was disbanded because .*|You are not currently in a party\\.)$");
+    private static final Pattern NOT_LEADER = Pattern.compile("^You are not (?:this party's|the party) leader!?$");
+
+    /** Party leader's name; null = unknown / no party. */
+    private static String leader;
+    /** We know we're in a party led by someone else, but not who (from a "not leader" reply). */
+    private static boolean knownNotLeader;
+
+    private static final long[] lastRun = new long[Action.values().length];
+
+    // ---- TPS from game time over the last ~10 s
+    private static final Deque<long[]> tpsSamples = new ArrayDeque<>();
+    private static long lastSampleAt;
+
+    private PartyCommands() {}
+
+    record PartyMessage(String sender, String message) {}
+
+    static PartyMessage parsePartyChat(String text) {
+        Matcher m = PARTY_CHAT.matcher(text);
+        return m.matches() ? new PartyMessage(m.group(1), m.group(2).trim()) : null;
+    }
+
+    /** "!warp now" -> spec for "warp"; null if not a party command. */
+    static Spec match(String message) {
+        if (message.length() < 2 || ".!?".indexOf(message.charAt(0)) < 0) return null;
+        String label = message.substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        return COMMANDS.get(label);
+    }
+
+    /** Last word of "[MVP+] Name" -> "Name". */
+    static String plainName(String s) {
+        String[] parts = s.trim().split(" ");
+        return parts[parts.length - 1].replaceAll("[^A-Za-z0-9_]", "");
+    }
+
+    // ================================================================== events
+
+    /** Every incoming chat line (formatting stripped). */
+    static void onChat(String text, String me) {
+        trackLeader(text, me);
+        if (!MacroModClient.settings().partyCommands) return;
+        PartyMessage pm = parsePartyChat(text);
+        if (pm == null) return;
+        Spec spec = match(pm.message());
+        if (spec == null) return;
+        handle(pm.sender(), spec, me);
+    }
+
+    static void trackLeader(String text, String me) {
+        Matcher m;
+        if ((m = JOINED_THEIRS.matcher(text)).matches()) {
+            setLeader(plainName(m.group(1)));
+        } else if ((m = LEADER_LINE.matcher(text)).matches()) {
+            setLeader(plainName(m.group(1)));
+        } else if ((m = TRANSFERRED.matcher(text)).find()) {
+            setLeader(plainName(m.group(1)));
+        } else if (PARTY_GONE.matcher(text).matches()) {
+            leader = null;
+            knownNotLeader = false;
+        } else if (leader == null && !knownNotLeader
+                && (SOMEONE_JOINED.matcher(text).matches() || FINDER_JOINED.matcher(text).find())) {
+            // People joining a party we didn't join ourselves: it's ours.
+            setLeader(me);
+        } else if (NOT_LEADER.matcher(text).matches()) {
+            if (me.equalsIgnoreCase(String.valueOf(leader))) leader = null;
+            knownNotLeader = true;
+        }
+    }
+
+    private static void setLeader(String name) {
+        leader = name;
+        knownNotLeader = false;
+    }
+
+    static boolean amLeader(String me) {
+        return leader != null && leader.equalsIgnoreCase(me);
+    }
+
+    /** Leader-only commands also run while unknown (Hypixel just refuses if we're not leader). */
+    private static boolean mayLead(String me) {
+        if (leader != null) return amLeader(me);
+        return !knownNotLeader;
+    }
+
+    private static void handle(String sender, Spec spec, String me) {
+        MacroSettings.Settings s = MacroModClient.settings();
+        if (sender.equalsIgnoreCase(me)) return; // never on your own messages
+        if (isIgnored(s, sender)) {
+            print(Component.translatable("macro_mod.pc.ignored_sender", sender).withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        if (spec.action() == Action.TRANSFER && !s.partyTransfer) return;
+        if (spec.leaderOnly() && !mayLead(me)) return;
+        long now = System.currentTimeMillis();
+        if (now - lastRun[spec.action().ordinal()] < spec.cooldownMs()) return;
+        lastRun[spec.action().ordinal()] = now;
+
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        switch (spec.action()) {
+            case TRANSFER -> run(mc, "p transfer " + sender, sender);
+            case WARP -> run(mc, "p warp", sender);
+            case ALLINVITE -> run(mc, "p settings allinvite", sender);
+            case PING -> {
+                int ping = ping(mc);
+                if (ping >= 0) run(mc, "pc Ping: " + ping + "ms", sender);
+            }
+            case TPS -> {
+                double tps = tps();
+                if (tps >= 0) run(mc, String.format(Locale.ROOT, "pc TPS: %.1f", tps), sender);
+                else print(Component.translatable("macro_mod.pc.tps_unknown").withStyle(ChatFormatting.GRAY));
+            }
+        }
+    }
+
+    private static void run(Minecraft mc, String command, String sender) {
+        print(Component.translatable("macro_mod.pc.running", "/" + command, sender).withStyle(ChatFormatting.GRAY));
+        mc.player.connection.sendCommand(command);
+    }
+
+    private static int ping(Minecraft mc) {
+        if (mc.getConnection() == null || mc.player == null) return -1;
+        PlayerInfo info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+        return info == null ? -1 : info.getLatency();
+    }
+
+    // ================================================================== TPS
+
+    /** Called every client tick. */
+    static void tick(Minecraft mc) {
+        if (mc.level == null) {
+            tpsSamples.clear();
+            leader = null;
+            knownNotLeader = false;
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastSampleAt < 1_000) return;
+        lastSampleAt = now;
+        tpsSamples.addLast(new long[]{now, mc.level.getGameTime()});
+        while (tpsSamples.size() > 11) tpsSamples.removeFirst();
+    }
+
+    /** Server ticks per second over the sample window; -1 until there are ~3 s of samples. */
+    static double tps() {
+        if (tpsSamples.size() < 4) return -1;
+        long[] first = tpsSamples.peekFirst(), last = tpsSamples.peekLast();
+        double seconds = (last[0] - first[0]) / 1000.0;
+        if (seconds <= 0) return -1;
+        return Math.min(20.0, (last[1] - first[1]) / seconds);
+    }
+
+    // ================================================================== ignore list
+
+    static boolean isIgnored(MacroSettings.Settings s, String name) {
+        return Arrays.stream(s.partyIgnored.split("[\\s,]+")).anyMatch(n -> !n.isEmpty() && n.equalsIgnoreCase(name));
+    }
+
+    /** Adds or removes a player; returns the feedback line. */
+    static Component toggleIgnore(String name) {
+        MacroSettings.Settings s = MacroModClient.settings();
+        List<String> names = new ArrayList<>(Arrays.stream(s.partyIgnored.split("[\\s,]+")).filter(n -> !n.isEmpty()).toList());
+        boolean removed = names.removeIf(n -> n.equalsIgnoreCase(name));
+        if (!removed) names.add(name);
+        s.partyIgnored = String.join(" ", names);
+        MacroSettings.save(s);
+        return Component.translatable(removed ? "macro_mod.pc.unignored" : "macro_mod.pc.ignored", name);
+    }
+
+    static Component status(String me) {
+        String l = leader != null ? leader : (knownNotLeader ? "?" : "-");
+        String ignored = MacroModClient.settings().partyIgnored.isBlank() ? "-" : MacroModClient.settings().partyIgnored;
+        return Component.translatable("macro_mod.pc.status",
+                MacroModClient.onOff(MacroModClient.settings().partyCommands), l,
+                MacroModClient.onOff(amLeader(me)), ignored);
+    }
+
+    private static void print(Component msg) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        mc.player.sendSystemMessage(Component.literal("[Party] ").withStyle(ChatFormatting.LIGHT_PURPLE).append(msg));
+    }
+}
