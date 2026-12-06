@@ -52,7 +52,7 @@
   "macro_mod.parse.for_without_next": "For without matching Next",
   "macro_mod.parse.next_without_for": "Next without matching For",
 
-  "macro_mod.cmd.help": "/mmacro start | pause | stop | status | list | gui | load <name> | save <name> | set <cmd; cmd; ...> | repeat on|off | aimlock on|off | hud on|off | chevents [on|off] | online | update | where",
+  "macro_mod.cmd.help": "/mmacro start | pause | stop | status | list | gui | load <name> | save <name> | set <cmd; cmd; ...> | repeat on|off | aimlock on|off | hud on|off | chevents [on|off] | online | pc [on|off|ignore <player>] | update | where",
 
   "macro_mod.gui.title": "Macro Manager",
   "macro_mod.gui.scripts": "Scripts (%s)",
@@ -216,5 +216,16 @@
   "macro_mod.update.open_page": "Release page",
   "macro_mod.update.download": "Download jar",
   "macro_mod.update.latest": "You are on the latest version (%s)",
-  "macro_mod.update.failed": "Update check failed (couldn't reach GitHub)"
+  "macro_mod.update.failed": "Update check failed (couldn't reach GitHub)",
+
+  "macro_mod.online.party_cmds": "Party chat commands: %s",
+  "macro_mod.online.party_cmds.tooltip": "When party members type !warp / !allinv / !ping / !tps / !pt in party chat, run the matching command (warp, allinv and pt only while you lead the party). Ignore someone: /mmacro pc ignore <player>",
+  "macro_mod.online.party_transfer": "!pt transfers party: %s",
+  "macro_mod.online.party_transfer.tooltip": "Hand the party to whoever types !pt / !ptme / !transfer. Turn off when partying with strangers",
+  "macro_mod.pc.running": "Running %s (%s's command)",
+  "macro_mod.pc.ignored_sender": "Ignored party command from %s (on your ignore list)",
+  "macro_mod.pc.tps_unknown": "TPS is still being measured, try again shortly",
+  "macro_mod.pc.ignored": "Now ignoring party commands from %s",
+  "macro_mod.pc.unignored": "No longer ignoring %s",
+  "macro_mod.pc.status": "Party chat commands: %s   Leader: %s   I lead: %s   Ignored: %s"
 }

@@ -59,6 +59,7 @@ public class OnlineScreen extends Screen {
             if (o.needsIrc) b.active = irc;
         });
         buttons.get(Online.Option.SHAFT_AUTO_INVITE).active = irc && Online.get(Online.Option.SHAFT_BROADCAST);
+        buttons.get(Online.Option.PARTY_TRANSFER).active = Online.get(Online.Option.PARTY_CMDS);
     }
 
     @Override
