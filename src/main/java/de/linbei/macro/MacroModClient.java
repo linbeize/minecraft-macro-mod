@@ -85,6 +85,7 @@ public class MacroModClient implements ClientModInitializer {
         MacroHud.register();
         ChEventsHud.register();
         de.linbei.macro.online.Online.init();
+        UpdateChecker.init();
     }
 
     private static KeyMapping registerKey(String name, int defaultKey, KeyMapping.Category category) {
@@ -115,6 +116,7 @@ public class MacroModClient implements ClientModInitializer {
 
         ENGINE.tick(client);
         de.linbei.macro.online.Online.tick(client);
+        UpdateChecker.tick(client);
         // Also fetch while the position editor is open, so its preview has real data.
         ChEvents.tick((settings.chEvents && client.level != null && de.linbei.macro.online.Online.inMiningArea())
                 || Compat.screen(client) instanceof ChEventsScreen);

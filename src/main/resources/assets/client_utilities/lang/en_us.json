@@ -52,7 +52,7 @@
   "macro_mod.parse.for_without_next": "For without matching Next",
   "macro_mod.parse.next_without_for": "Next without matching For",
 
-  "macro_mod.cmd.help": "/mmacro start | pause | stop | status | list | gui | load <name> | save <name> | set <cmd; cmd; ...> | repeat on|off | aimlock on|off | hud on|off | chevents [on|off] | where",
+  "macro_mod.cmd.help": "/mmacro start | pause | stop | status | list | gui | load <name> | save <name> | set <cmd; cmd; ...> | repeat on|off | aimlock on|off | hud on|off | chevents [on|off] | online | update | where",
 
   "macro_mod.gui.title": "Macro Manager",
   "macro_mod.gui.scripts": "Scripts (%s)",
@@ -207,5 +207,14 @@
   "macro_mod.online.chat_copy.tooltip": "With chat open, right-click any message to copy its text (without colour codes)",
   "macro_mod.online.infinite_chat": "Unlimited chat history: %s",
   "macro_mod.online.infinite_chat.tooltip": "Vanilla keeps the last 100 chat messages; this keeps up to 50000 so you can scroll back",
-  "macro_mod.chat.copied": "Copied: %s"
+  "macro_mod.chat.copied": "Copied: %s",
+
+  "macro_mod.online.update_check": "Check for updates: %s",
+  "macro_mod.online.update_check.tooltip": "Checks GitHub for a newer release once per game start and tells you in chat when you join a world. /mmacro update checks any time",
+  "macro_mod.update.checking": "Checking for updates...",
+  "macro_mod.update.available": "New version %s available (you have %s)",
+  "macro_mod.update.open_page": "Release page",
+  "macro_mod.update.download": "Download jar",
+  "macro_mod.update.latest": "You are on the latest version (%s)",
+  "macro_mod.update.failed": "Update check failed (couldn't reach GitHub)"
 }

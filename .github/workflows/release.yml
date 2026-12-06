@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        mc: ['26.1', '26.2', '26.3']
+        mc: ['26.2', '26.3']
 
     steps:
       - name: Checkout
