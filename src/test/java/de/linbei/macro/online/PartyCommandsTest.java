@@ -54,6 +54,29 @@ class PartyCommandsTest {
     }
 
     @Test
+    void warpShortcutAndInvite() {
+        assertEquals(PartyCommands.Action.WARP, PartyCommands.match("!w").action());
+        assertEquals(PartyCommands.Action.INVITE, PartyCommands.match("!invite Steve").action());
+        assertEquals(PartyCommands.Action.INVITE, PartyCommands.match("!inv").action());
+        assertEquals("Steve", PartyCommands.argument("!invite Steve"));
+        assertEquals("Alex_2", PartyCommands.argument("!inv   Alex_2 please"));
+        assertNull(PartyCommands.argument("!invite"));
+        assertNull(PartyCommands.argument("!invite Steve;p disband")); // not a valid name -> nothing runs
+        assertNull(PartyCommands.argument("!invite ThisNameIsWayTooLong"));
+    }
+
+    @Test
+    void recognisesPrivateInviteRequests() {
+        var dm = PartyCommands.parseDirectMessage("From [MVP+] Steve: !inv");
+        assertEquals("Steve", dm.sender());
+        assertTrue(PartyCommands.isInviteRequest(dm.message()));
+        assertTrue(PartyCommands.isInviteRequest(PartyCommands.parseDirectMessage("From Bob: .invite").message()));
+        assertFalse(PartyCommands.isInviteRequest(PartyCommands.parseDirectMessage("From Bob: hey").message()));
+        assertNull(PartyCommands.parseDirectMessage("To [MVP+] Steve: !inv"));   // our own outgoing DM
+        assertNull(PartyCommands.parseDirectMessage("Party > Steve: !inv"));
+    }
+
+    @Test
     void stripsRankFromNames() {
         assertEquals("Steve", PartyCommands.plainName("[MVP+] Steve"));
         assertEquals("Steve", PartyCommands.plainName("Steve"));

@@ -219,7 +219,7 @@
   "macro_mod.update.failed": "Update check failed (couldn't reach GitHub)",
 
   "macro_mod.online.party_cmds": "Party chat commands: %s",
-  "macro_mod.online.party_cmds.tooltip": "When party members type !warp / !allinv / !ping / !tps / !pt in party chat, run the matching command (warp, allinv and pt only while you lead the party). Ignore someone: /mmacro pc ignore <player>",
+  "macro_mod.online.party_cmds.tooltip": "When party members type !w / !warp / !allinv / !inv <player> / !ping / !tps / !pt in party chat, run the matching command (warp, allinv, inv and pt only while you lead the party). Ignore someone: /mmacro pc ignore <player>",
   "macro_mod.online.party_transfer": "!pt transfers party: %s",
   "macro_mod.online.party_transfer.tooltip": "Hand the party to whoever types !pt / !ptme / !transfer. Turn off when partying with strangers",
   "macro_mod.pc.running": "Running %s (%s's command)",
@@ -227,5 +227,8 @@
   "macro_mod.pc.tps_unknown": "TPS is still being measured, try again shortly",
   "macro_mod.pc.ignored": "Now ignoring party commands from %s",
   "macro_mod.pc.unignored": "No longer ignoring %s",
-  "macro_mod.pc.status": "Party chat commands: %s   Leader: %s   I lead: %s   Ignored: %s"
+  "macro_mod.pc.status": "Party chat commands: %s   Leader: %s   I lead: %s   Ignored: %s",
+
+  "macro_mod.online.party_dm_invite": "Invite on DM !inv: %s",
+  "macro_mod.online.party_dm_invite.tooltip": "When someone private-messages you !inv or !invite, /p invite them (once per 10 s per player; not while you're in someone else's party)"
 }
