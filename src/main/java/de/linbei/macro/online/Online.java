@@ -70,7 +70,7 @@ public final class Online {
     // ================================================================== settings
 
     public enum Option {
-        CHAT_COPY(false), INFINITE_CHAT(false), PARTY_CMDS(false), PARTY_TRANSFER(false), CORPSE(false), UPDATE_CHECK(false),
+        CHAT_COPY(false), INFINITE_CHAT(false), PARTY_CMDS(false), PARTY_TRANSFER(false), PARTY_DM_INVITE(false), CORPSE(false), UPDATE_CHECK(false),
         IRC(false),
         JOIN_TIP(true), SHAFT_RECEIVE(true), SHAFT_BROADCAST(true), SHAFT_AUTO_INVITE(true);
 
@@ -89,6 +89,7 @@ public final class Online {
             case UPDATE_CHECK -> s.updateCheck;
             case PARTY_CMDS -> s.partyCommands;
             case PARTY_TRANSFER -> s.partyTransfer;
+            case PARTY_DM_INVITE -> s.partyDmInvite;
             case INFINITE_CHAT -> s.infiniteChat;
             case CORPSE -> s.corpseHighlight;
             case IRC -> s.ircEnabled;
@@ -111,6 +112,7 @@ public final class Online {
             case UPDATE_CHECK -> s.updateCheck = on;
             case PARTY_CMDS -> s.partyCommands = on;
             case PARTY_TRANSFER -> s.partyTransfer = on;
+            case PARTY_DM_INVITE -> s.partyDmInvite = on;
             case INFINITE_CHAT -> s.infiniteChat = on;
             case CORPSE -> s.corpseHighlight = on;
             case JOIN_TIP -> s.ircJoinTip = on;

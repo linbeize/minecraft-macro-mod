@@ -219,7 +219,7 @@
   "macro_mod.update.failed": "检查更新失败（无法连接 GitHub）",
 
   "macro_mod.online.party_cmds": "队伍聊天指令：%s",
-  "macro_mod.online.party_cmds.tooltip": "队友在队伍聊天里发 !warp / !allinv / !ping / !tps / !pt 时，你的客户端自动执行对应命令（warp、allinv、pt 只在你是队长时）。屏蔽某人：/mmacro pc ignore <玩家>",
+  "macro_mod.online.party_cmds.tooltip": "队友在队伍聊天里发 !w / !warp / !allinv / !inv <玩家> / !ping / !tps / !pt 时，你的客户端自动执行对应命令（warp、allinv、inv、pt 只在你是队长时）。屏蔽某人：/mmacro pc ignore <玩家>",
   "macro_mod.online.party_transfer": "!pt 转让队长：%s",
   "macro_mod.online.party_transfer.tooltip": "队友发 !pt / !ptme / !transfer 时把队长转给他。队伍里有不熟的人时建议关闭",
   "macro_mod.pc.running": "执行 %s（%s 的指令）",
@@ -227,5 +227,8 @@
   "macro_mod.pc.tps_unknown": "TPS 还在统计中，稍后再试",
   "macro_mod.pc.ignored": "已屏蔽 %s 的队伍指令",
   "macro_mod.pc.unignored": "已取消屏蔽 %s",
-  "macro_mod.pc.status": "队伍聊天指令：%s　当前队长：%s　我是队长：%s　屏蔽：%s"
+  "macro_mod.pc.status": "队伍聊天指令：%s　当前队长：%s　我是队长：%s　屏蔽：%s",
+
+  "macro_mod.online.party_dm_invite": "私聊 !inv 自动邀请：%s",
+  "macro_mod.online.party_dm_invite.tooltip": "别人私聊你 !inv 或 !invite 时自动 /p invite 他（同一个人 10 秒内只邀请一次；你在别人的队伍里时不会邀请）"
 }

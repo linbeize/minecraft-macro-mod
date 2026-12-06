@@ -56,6 +56,7 @@ public final class MacroSettings {
         s.updateCheck = Boolean.parseBoolean(p.getProperty("updateCheck", Boolean.toString(s.updateCheck)));
         s.partyCommands = Boolean.parseBoolean(p.getProperty("partyCommands", Boolean.toString(s.partyCommands)));
         s.partyTransfer = Boolean.parseBoolean(p.getProperty("partyTransfer", Boolean.toString(s.partyTransfer)));
+        s.partyDmInvite = Boolean.parseBoolean(p.getProperty("partyDmInvite", Boolean.toString(s.partyDmInvite)));
         s.partyIgnored = p.getProperty("partyIgnored", s.partyIgnored);
         return s;
     }
@@ -83,6 +84,7 @@ public final class MacroSettings {
             p.setProperty("updateCheck", Boolean.toString(s.updateCheck));
             p.setProperty("partyCommands", Boolean.toString(s.partyCommands));
             p.setProperty("partyTransfer", Boolean.toString(s.partyTransfer));
+            p.setProperty("partyDmInvite", Boolean.toString(s.partyDmInvite));
             p.setProperty("partyIgnored", s.partyIgnored);
             if (s.lastScript != null) p.setProperty("lastScript", s.lastScript);
             try (OutputStream out = Files.newOutputStream(FILE)) {
@@ -136,6 +138,8 @@ public final class MacroSettings {
         public boolean partyCommands = true;
         /** !pt / !ptme hands the party over, so it has its own switch. */
         public boolean partyTransfer = true;
+        /** Someone private-messages you "!inv" -> /p invite them. */
+        public boolean partyDmInvite = true;
         /** Space-separated players whose party chat commands are ignored. */
         public String partyIgnored = "";
     }

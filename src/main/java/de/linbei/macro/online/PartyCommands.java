@@ -22,8 +22,10 @@ import java.util.regex.Pattern;
  * party chat and, if you lead the party, your client runs the matching /p command.
  * <pre>
  *   !pt !ptme !transfer   -> /p transfer &lt;sender&gt;   (leader only)
- *   !pw !warp !warpus     -> /p warp                 (leader only, 5 s cooldown)
+ *   !w !pw !warp !warpus  -> /p warp                 (leader only, 5 s cooldown)
  *   !allinv !allinvite    -> /p settings allinvite   (leader only, 2 s cooldown)
+ *   !inv !invite &lt;name&gt;  -> /p invite &lt;name&gt;       (leader only)
+ *   private message !inv  -> /p invite &lt;sender&gt;     (10 s per player)
  *   !ping                 -> your ping in party chat (3 s cooldown)
  *   !tps                  -> server TPS in party chat (3 s cooldown)
  * </pre>
@@ -31,7 +33,7 @@ import java.util.regex.Pattern;
  * (/mmacro pc ignore) are skipped.
  */
 public final class PartyCommands {
-    enum Action { TRANSFER, WARP, ALLINVITE, PING, TPS }
+    enum Action { TRANSFER, WARP, ALLINVITE, PING, TPS, INVITE }
 
     record Spec(Action action, boolean leaderOnly, long cooldownMs) {}
 
@@ -39,9 +41,12 @@ public final class PartyCommands {
             Map.entry("pt", new Spec(Action.TRANSFER, true, 0)),
             Map.entry("ptme", new Spec(Action.TRANSFER, true, 0)),
             Map.entry("transfer", new Spec(Action.TRANSFER, true, 0)),
+            Map.entry("w", new Spec(Action.WARP, true, 5_000)),
             Map.entry("pw", new Spec(Action.WARP, true, 5_000)),
             Map.entry("warp", new Spec(Action.WARP, true, 5_000)),
             Map.entry("warpus", new Spec(Action.WARP, true, 5_000)),
+            Map.entry("inv", new Spec(Action.INVITE, true, 1_000)),
+            Map.entry("invite", new Spec(Action.INVITE, true, 1_000)),
             Map.entry("allinv", new Spec(Action.ALLINVITE, true, 2_000)),
             Map.entry("allinvite", new Spec(Action.ALLINVITE, true, 2_000)),
             Map.entry("ping", new Spec(Action.PING, false, 3_000)),
@@ -49,6 +54,12 @@ public final class PartyCommands {
 
     /** "Party > [MVP+] Name: message" (formatting already stripped). */
     private static final Pattern PARTY_CHAT = Pattern.compile("^Party > (?:\\[[^\\]]+\\] )*([A-Za-z0-9_]{1,16})[^:]*: (.*)$");
+    /** Private message to you: "From [MVP+] Name: message". */
+    private static final Pattern DIRECT_MESSAGE = Pattern.compile("^From (?:\\[[^\\]]+\\] )*([A-Za-z0-9_]{1,16})[^:]*: (.*)$");
+    private static final Pattern MC_NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
+    /** Per player, so one person can't keep asking for invites. */
+    private static final long DM_INVITE_COOLDOWN_MS = 10_000;
+    private static final Map<String, Long> lastDmInvite = new java.util.HashMap<>();
 
     // ---- leader tracking (Hypixel system messages, formatting stripped)
     private static final Pattern JOINED_THEIRS = Pattern.compile("^You have joined (.+?)'s? party!$");
@@ -81,6 +92,23 @@ public final class PartyCommands {
         return m.matches() ? new PartyMessage(m.group(1), m.group(2).trim()) : null;
     }
 
+    static PartyMessage parseDirectMessage(String text) {
+        Matcher m = DIRECT_MESSAGE.matcher(text);
+        return m.matches() ? new PartyMessage(m.group(1), m.group(2).trim()) : null;
+    }
+
+    /** "!invite Steve" -> "Steve"; null when missing or not a valid player name. */
+    static String argument(String message) {
+        String[] parts = message.trim().split("\\s+");
+        return parts.length >= 2 && MC_NAME.matcher(parts[1]).matches() ? parts[1] : null;
+    }
+
+    /** A private message asking for an invite: "!inv" / "!invite" (any of ! . ?). */
+    static boolean isInviteRequest(String message) {
+        Spec spec = match(message);
+        return spec != null && spec.action() == Action.INVITE;
+    }
+
     /** "!warp now" -> spec for "warp"; null if not a party command. */
     static Spec match(String message) {
         if (message.length() < 2 || ".!?".indexOf(message.charAt(0)) < 0) return null;
@@ -100,11 +128,33 @@ public final class PartyCommands {
     static void onChat(String text, String me) {
         trackLeader(text, me);
         if (!MacroModClient.settings().partyCommands) return;
+        PartyMessage dm = parseDirectMessage(text);
+        if (dm != null) {
+            if (isInviteRequest(dm.message())) handleDmInvite(dm.sender(), me);
+            return;
+        }
         PartyMessage pm = parsePartyChat(text);
         if (pm == null) return;
         Spec spec = match(pm.message());
         if (spec == null) return;
-        handle(pm.sender(), spec, me);
+        handle(pm.sender(), spec, me, pm.message());
+    }
+
+    /** Someone messaged you "!inv": invite them (creates a party if you have none). */
+    private static void handleDmInvite(String sender, String me) {
+        MacroSettings.Settings s = MacroModClient.settings();
+        if (!s.partyDmInvite || sender.equalsIgnoreCase(me) || !MC_NAME.matcher(sender).matches()) return;
+        if (isIgnored(s, sender)) {
+            print(Component.translatable("macro_mod.pc.ignored_sender", sender).withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        if (!mayLead(me)) return; // in someone else's party: we can't invite
+        long now = System.currentTimeMillis();
+        Long last = lastDmInvite.get(sender.toLowerCase(Locale.ROOT));
+        if (last != null && now - last < DM_INVITE_COOLDOWN_MS) return;
+        lastDmInvite.put(sender.toLowerCase(Locale.ROOT), now);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) run(mc, "p invite " + sender, sender);
     }
 
     static void trackLeader(String text, String me) {
@@ -143,7 +193,7 @@ public final class PartyCommands {
         return !knownNotLeader;
     }
 
-    private static void handle(String sender, Spec spec, String me) {
+    private static void handle(String sender, Spec spec, String me, String message) {
         MacroSettings.Settings s = MacroModClient.settings();
         if (sender.equalsIgnoreCase(me)) return; // never on your own messages
         if (isIgnored(s, sender)) {
@@ -162,6 +212,11 @@ public final class PartyCommands {
             case TRANSFER -> run(mc, "p transfer " + sender, sender);
             case WARP -> run(mc, "p warp", sender);
             case ALLINVITE -> run(mc, "p settings allinvite", sender);
+            case INVITE -> {
+                // "!invite <name>" from a party member; the name is validated, never raw text.
+                String target = argument(message);
+                if (target != null && !target.equalsIgnoreCase(me)) run(mc, "p invite " + target, sender);
+            }
             case PING -> {
                 int ping = ping(mc);
                 if (ping >= 0) run(mc, "pc Ping: " + ping + "ms", sender);

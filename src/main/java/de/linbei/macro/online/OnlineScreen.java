@@ -45,7 +45,7 @@ public class OnlineScreen extends Screen {
                     .tooltip(Tooltip.create(Component.translatable(key + ".tooltip")))
                     .build();
             buttons.put(o, addRenderableWidget(b));
-            y += o == Online.Option.IRC ? 28 : 24;
+            y += o == Online.Option.IRC ? 26 : 22;
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds((this.width - 100) / 2, this.height - 28, 100, 20).build());
@@ -60,6 +60,7 @@ public class OnlineScreen extends Screen {
         });
         buttons.get(Online.Option.SHAFT_AUTO_INVITE).active = irc && Online.get(Online.Option.SHAFT_BROADCAST);
         buttons.get(Online.Option.PARTY_TRANSFER).active = Online.get(Online.Option.PARTY_CMDS);
+        buttons.get(Online.Option.PARTY_DM_INVITE).active = Online.get(Online.Option.PARTY_CMDS);
     }
 
     @Override
