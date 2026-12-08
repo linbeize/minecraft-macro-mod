@@ -230,5 +230,7 @@
   "macro_mod.pc.status": "队伍聊天指令：%s　当前队长：%s　我是队长：%s　屏蔽：%s",
 
   "macro_mod.online.party_dm_invite": "私聊 !inv 自动邀请：%s",
-  "macro_mod.online.party_dm_invite.tooltip": "别人私聊你 !inv 或 !invite 时自动 /p invite 他（同一个人 10 秒内只邀请一次；你在别人的队伍里时不会邀请）"
+  "macro_mod.online.party_dm_invite.tooltip": "别人私聊你 !inv 或 !invite 时自动 /p invite 他（同一个人 10 秒内只邀请一次；你在别人的队伍里时不会邀请）",
+
+  "macro_mod.pc.ping_failed": "测量延迟失败：服务器没有回复 ping 请求"
 }

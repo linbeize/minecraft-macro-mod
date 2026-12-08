@@ -4,7 +4,6 @@ import de.linbei.macro.MacroModClient;
 import de.linbei.macro.MacroSettings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayDeque;
@@ -116,6 +115,11 @@ public final class PartyCommands {
         return COMMANDS.get(label);
     }
 
+    /** Commands your own party-chat message may trigger (you are the one asking). */
+    static boolean selfTriggerable(Action action) {
+        return action == Action.ALLINVITE || action == Action.PING || action == Action.TPS;
+    }
+
     /** Last word of "[MVP+] Name" -> "Name". */
     static String plainName(String s) {
         String[] parts = s.trim().split(" ");
@@ -195,7 +199,8 @@ public final class PartyCommands {
 
     private static void handle(String sender, Spec spec, String me, String message) {
         MacroSettings.Settings s = MacroModClient.settings();
-        if (sender.equalsIgnoreCase(me)) return; // never on your own messages
+        // Your own messages only trigger the harmless ones (allinvite, ping, tps).
+        if (sender.equalsIgnoreCase(me) && !selfTriggerable(spec.action())) return;
         if (isIgnored(s, sender)) {
             print(Component.translatable("macro_mod.pc.ignored_sender", sender).withStyle(ChatFormatting.GRAY));
             return;
@@ -217,10 +222,7 @@ public final class PartyCommands {
                 String target = argument(message);
                 if (target != null && !target.equalsIgnoreCase(me)) run(mc, "p invite " + target, sender);
             }
-            case PING -> {
-                int ping = ping(mc);
-                if (ping >= 0) run(mc, "pc Ping: " + ping + "ms", sender);
-            }
+            case PING -> PingMeter.measureForParty(sender); // answers a moment later, after the replies arrive
             case TPS -> {
                 double tps = tps();
                 if (tps >= 0) run(mc, String.format(Locale.ROOT, "pc TPS: %.1f", tps), sender);
@@ -232,12 +234,6 @@ public final class PartyCommands {
     private static void run(Minecraft mc, String command, String sender) {
         print(Component.translatable("macro_mod.pc.running", "/" + command, sender).withStyle(ChatFormatting.GRAY));
         mc.player.connection.sendCommand(command);
-    }
-
-    private static int ping(Minecraft mc) {
-        if (mc.getConnection() == null || mc.player == null) return -1;
-        PlayerInfo info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
-        return info == null ? -1 : info.getLatency();
     }
 
     // ================================================================== TPS
