@@ -57,6 +57,17 @@ public final class MacroSettings {
         s.partyCommands = Boolean.parseBoolean(p.getProperty("partyCommands", Boolean.toString(s.partyCommands)));
         s.partyTransfer = Boolean.parseBoolean(p.getProperty("partyTransfer", Boolean.toString(s.partyTransfer)));
         s.partyDmInvite = Boolean.parseBoolean(p.getProperty("partyDmInvite", Boolean.toString(s.partyDmInvite)));
+        s.sprintHud = Boolean.parseBoolean(p.getProperty("sprintHud", Boolean.toString(s.sprintHud)));
+        s.sprintStyle = (int) Math.floorMod((long) parseInt(p.getProperty("sprintStyle"), s.sprintStyle), 3L);
+        s.sprintShowSprint = Boolean.parseBoolean(p.getProperty("sprintShowSprint", Boolean.toString(s.sprintShowSprint)));
+        s.sprintShowSneak = Boolean.parseBoolean(p.getProperty("sprintShowSneak", Boolean.toString(s.sprintShowSneak)));
+        s.sprintShowSwim = Boolean.parseBoolean(p.getProperty("sprintShowSwim", Boolean.toString(s.sprintShowSwim)));
+        s.sprintAnchor = SprintHud.Anchor.parse(p.getProperty("sprintAnchor", ""), s.sprintAnchor);
+        s.sprintX = parseInt(p.getProperty("sprintX"), s.sprintX);
+        s.sprintY = parseInt(p.getProperty("sprintY"), s.sprintY);
+        s.sprintScale = Math.max(SprintHud.MIN_SCALE, Math.min(SprintHud.MAX_SCALE, parseInt(p.getProperty("sprintScale"), s.sprintScale)));
+        s.sprintDoll = Boolean.parseBoolean(p.getProperty("sprintDoll", Boolean.toString(s.sprintDoll)));
+        s.sprintDollBelow = Boolean.parseBoolean(p.getProperty("sprintDollBelow", Boolean.toString(s.sprintDollBelow)));
         s.partyIgnored = p.getProperty("partyIgnored", s.partyIgnored);
         return s;
     }
@@ -85,6 +96,17 @@ public final class MacroSettings {
             p.setProperty("partyCommands", Boolean.toString(s.partyCommands));
             p.setProperty("partyTransfer", Boolean.toString(s.partyTransfer));
             p.setProperty("partyDmInvite", Boolean.toString(s.partyDmInvite));
+            p.setProperty("sprintHud", Boolean.toString(s.sprintHud));
+            p.setProperty("sprintStyle", Integer.toString(s.sprintStyle));
+            p.setProperty("sprintShowSprint", Boolean.toString(s.sprintShowSprint));
+            p.setProperty("sprintShowSneak", Boolean.toString(s.sprintShowSneak));
+            p.setProperty("sprintShowSwim", Boolean.toString(s.sprintShowSwim));
+            p.setProperty("sprintAnchor", s.sprintAnchor.name());
+            p.setProperty("sprintX", Integer.toString(s.sprintX));
+            p.setProperty("sprintY", Integer.toString(s.sprintY));
+            p.setProperty("sprintScale", Integer.toString(s.sprintScale));
+            p.setProperty("sprintDoll", Boolean.toString(s.sprintDoll));
+            p.setProperty("sprintDollBelow", Boolean.toString(s.sprintDollBelow));
             p.setProperty("partyIgnored", s.partyIgnored);
             if (s.lastScript != null) p.setProperty("lastScript", s.lastScript);
             try (OutputStream out = Files.newOutputStream(FILE)) {
@@ -140,6 +162,19 @@ public final class MacroSettings {
         public boolean partyTransfer = true;
         /** Someone private-messages you "!inv" -> /p invite them. */
         public boolean partyDmInvite = true;
+        /** Sprint / sneak / swim status on the HUD (Toggle Sprint Display feature set). Off by default. */
+        public boolean sprintHud = false;
+        public int sprintStyle = SprintHud.STYLE_FULL;
+        public boolean sprintShowSprint = true;
+        public boolean sprintShowSneak = true;
+        public boolean sprintShowSwim = true;
+        public SprintHud.Anchor sprintAnchor = SprintHud.Anchor.TOP_LEFT;
+        public int sprintX = 6;
+        public int sprintY = 120;
+        /** Percent. */
+        public int sprintScale = 100;
+        public boolean sprintDoll = false;
+        public boolean sprintDollBelow = false;
         /** Space-separated players whose party chat commands are ignored. */
         public String partyIgnored = "";
     }

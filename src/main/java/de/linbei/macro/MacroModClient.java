@@ -84,6 +84,7 @@ public class MacroModClient implements ClientModInitializer {
         registerCommands();
         MacroHud.register();
         ChEventsHud.register();
+        SprintHud.register();
         de.linbei.macro.online.Online.init();
         UpdateChecker.init();
     }
@@ -165,6 +166,12 @@ public class MacroModClient implements ClientModInitializer {
         settings.showHud = on;
         MacroSettings.save(settings);
         return Component.translatable("macro_mod.msg.hud", onOff(on));
+    }
+
+    public static Component setSprintHud(boolean on) {
+        settings.sprintHud = on;
+        MacroSettings.save(settings);
+        return Component.translatable("macro_mod.msg.sprint", onOff(on));
     }
 
     public static Component setChEvents(boolean on) {
@@ -314,6 +321,12 @@ public class MacroModClient implements ClientModInitializer {
                             .executes(ctx -> {
                                 Minecraft mc = ctx.getSource().getClient();
                                 mc.execute(() -> Compat.setScreen(mc, new ChEventsScreen(null)));
+                                return 1;
+                            }))
+                    .then(toggle("sprint", MacroModClient::setSprintHud)
+                            .executes(ctx -> {
+                                Minecraft mc = ctx.getSource().getClient();
+                                mc.execute(() -> Compat.setScreen(mc, new SprintHudScreen(null)));
                                 return 1;
                             }));
             dispatcher.register(root);
