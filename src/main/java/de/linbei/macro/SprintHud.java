@@ -26,9 +26,8 @@ import java.util.List;
  * (https://modrinth.com/mod/toggle-sprint-display, LGPL-3.0, by Aeltumn); no code is copied.
  *
  * <p>Held vs. toggled comes from the vanilla "Toggle Sprint / Toggle Sneak" options. A state is
- * shown while its key is "down" (in toggle mode that means switched on); it is greyed and
- * italic when the key is on but the player isn't actually doing it (e.g. toggled sprint while
- * standing still).
+ * shown while its key is "down" (in toggle mode that means switched on). Behaviour was checked
+ * against the original mod's bytecode: all text is grey italic, always (no white/grey states).
  */
 public final class SprintHud {
     public enum Anchor {
@@ -96,43 +95,74 @@ public final class SprintHud {
 
     // ================================================================== text
 
+    /** One status to show. kind is "sprint", "shift" or "swim". */
+    record Entry(String kind, boolean toggled) {}
+
+    private static final Style TEXT_STYLE = Style.EMPTY.applyFormat(ChatFormatting.GRAY).withItalic(true);
+
+    /**
+     * Which statuses to show, following the Toggle Sprint Display mod:
+     * <ul>
+     *   <li>sprint is shown while the sprint key is down; in the short and icon styles also while
+     *       in the swimming pose (shown as "swimming" then), in the verbose style never as swimming;</li>
+     *   <li>sneak is shown while the sneak key is down;</li>
+     *   <li>"toggled" vs "held" is the vanilla toggle option of that key.</li>
+     * </ul>
+     */
+    static List<Entry> entries(int style, boolean showSprint, boolean showSneak, boolean showSwim,
+                               boolean sprintKeyDown, boolean sneakKeyDown, boolean swimmingPose,
+                               boolean toggleSprint, boolean toggleSneak) {
+        boolean sprint = showSprint && sprintKeyDown;
+        boolean sneak = showSneak && sneakKeyDown;
+        boolean swim = showSwim && swimmingPose;
+        List<Entry> out = new ArrayList<>();
+        if (sprint || (style != STYLE_FULL && swim)) {
+            out.add(new Entry(style != STYLE_FULL && swim ? "swim" : "sprint", toggleSprint));
+        }
+        if (sneak) out.add(new Entry("shift", toggleSneak));
+        return out;
+    }
+
     /** The status lines to show now; with {@code preview}, sample lines for the position editor. */
     static List<Component> lines(Minecraft mc, boolean preview) {
         MacroSettings.Settings s = MacroModClient.settings();
-        List<Component> out = new ArrayList<>();
         LocalPlayer player = mc.player;
-        if (player == null) return out;
+        if (player == null) return new ArrayList<>();
         Options o = mc.options;
         boolean toggleSprint = o.toggleSprint().get();
         boolean toggleSneak = o.toggleCrouch().get();
-        boolean swimming = player.isSwimming();
 
-        if (s.sprintShowSprint && (preview || o.keySprint.isDown())) {
-            boolean swim = swimming && s.sprintShowSwim;
-            boolean idle = !preview && !player.isSprinting();
-            out.add(text(s.sprintStyle, swim ? "swim" : "sprint", toggleSprint, idle));
-        } else if (preview && s.sprintShowSwim) {
-            out.add(text(s.sprintStyle, "swim", toggleSprint, false));
+        List<Entry> entries = preview
+                ? entries(s.sprintStyle, s.sprintShowSprint, s.sprintShowSneak, s.sprintShowSwim, true, true, false, toggleSprint, toggleSneak)
+                : entries(s.sprintStyle, s.sprintShowSprint, s.sprintShowSneak, s.sprintShowSwim,
+                        o.keySprint.isDown(), o.keyShift.isDown(), player.isSwimming(), toggleSprint, toggleSneak);
+        List<Component> out = new ArrayList<>();
+        for (Entry e : entries) out.add(component(s.sprintStyle, e));
+        // The preview can't be in the swimming pose; add a sample so the setting is visible.
+        if (preview && s.sprintShowSwim && s.sprintStyle != STYLE_FULL) {
+            out.add(component(s.sprintStyle, new Entry("swim", toggleSprint)));
         }
-        if (s.sprintShowSneak && (preview || o.keyShift.isDown())) {
-            boolean idle = !preview && !player.isShiftKeyDown();
-            out.add(text(s.sprintStyle, "shift", toggleSneak, idle));
+        if (s.sprintStyle == STYLE_ICON && !out.isEmpty()) {
+            // Icons share one line, each followed by a space.
+            MutableComponent joined = Component.empty();
+            for (Component c : out) joined.append(c).append(" ");
+            out = new ArrayList<>(List.of(joined));
         }
         return out;
     }
 
-    /** kind: "sprint", "shift" or "swim". */
-    private static Component text(int style, String kind, boolean toggled, boolean idle) {
+    /** Every line is drawn grey and italic, like the original mod. */
+    private static Component component(int style, Entry e) {
         MutableComponent c;
         if (style == STYLE_ICON) {
-            c = Component.translatable("macro_mod.sprint." + kind + ".icon");
-        } else if (style == STYLE_SHORT || kind.equals("swim")) {
-            c = Component.translatable("macro_mod.sprint." + kind + ".short");
+            c = Component.translatable("macro_mod.sprint." + e.kind() + ".icon");
+        } else if (style == STYLE_SHORT) {
+            c = Component.translatable("macro_mod.sprint." + e.kind() + ".short");
         } else {
-            c = Component.translatable("macro_mod.sprint." + kind + ".long").append(" ")
-                    .append(Component.translatable(toggled ? "macro_mod.sprint.toggled" : "macro_mod.sprint.held"));
+            c = Component.translatable("macro_mod.sprint." + e.kind() + ".long").append(" ")
+                    .append(Component.translatable(e.toggled() ? "macro_mod.sprint.toggled" : "macro_mod.sprint.held"));
         }
-        return idle ? c.withStyle(Style.EMPTY.applyFormat(ChatFormatting.GRAY).withItalic(true)) : c;
+        return c.withStyle(TEXT_STYLE);
     }
 
     // ================================================================== drawing
@@ -151,8 +181,8 @@ public final class SprintHud {
         float scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, s.sprintScale)) / 100f;
         int textW = 0;
         for (Component c : lines) textW = Math.max(textW, font.width(c));
-        int lineH = font.lineHeight + 1;
-        int textH = lines.isEmpty() ? 0 : lines.size() * lineH - 1;
+        int lineH = font.lineHeight; // no extra spacing, like the original
+        int textH = lines.size() * lineH;
         int gap = doll && !lines.isEmpty() ? GAP : 0;
         int boxW = Math.max(textW, doll ? DOLL_W : 0);
         int boxH = textH + gap + (doll ? DOLL_H : 0);

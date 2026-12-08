@@ -250,7 +250,7 @@
   "macro_mod.sprint.show_sneak": "Sneak: %s",
   "macro_mod.sprint.show_sneak.tooltip": "Show the sneaking state",
   "macro_mod.sprint.show_swim": "Swim: %s",
-  "macro_mod.sprint.show_swim.tooltip": "Show \"Swimming\" instead of \"Sprinting\" while in the swimming pose",
+  "macro_mod.sprint.show_swim.tooltip": "In the short and icon styles, show \"Swimming\" instead of \"Sprinting\" while in the swimming pose (the verbose style is unaffected)",
   "macro_mod.sprint.doll": "Paper doll: %s",
   "macro_mod.sprint.doll.tooltip": "Show a small model of your character, as others see you (sneaking, swimming, elytra...)",
   "macro_mod.sprint.doll_pos": "Doll: %s",
