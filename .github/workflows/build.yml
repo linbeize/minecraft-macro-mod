@@ -49,11 +49,10 @@ jobs:
         run: |
           jar=$(ls .gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-*/*/*.jar | grep -v sources | head -1)
           mkdir -p inspect
-          javap -p -classpath "$jar" net.minecraft.client.Minecraft | grep -iE "debug|ping" > inspect/Minecraft.txt || true
-          for c in $(unzip -Z1 "$jar" | grep -E "^net/minecraft/client/gui/components/(debug|DebugScreenOverlay)|SampleLogger|LocalSampleLogger" | sed 's#\.class$##; s#/#.#g' | grep -v '\$' | head -20); do echo "===== $c" >> inspect/classes.txt; javap -p -classpath "$jar" "$c" >> inspect/classes.txt 2>&1 || true; done
-          javap -p -c -classpath "$jar" net.minecraft.client.multiplayer.ClientPacketListener | grep -nE "PingRequest|PongResponse|getPingLogger|logSample|showNetworkCharts|^  (public|private).*(tick|handlePong|ping)" > inspect/ClientPacketListener.txt || true
-          javap -p -c -classpath "$jar" net.minecraft.client.Minecraft | grep -nE "PingRequest|showNetworkCharts|getPingLogger" > inspect/MinecraftCode.txt || true
-          unzip -Z1 "$jar" | grep -iE "PingRequest|PongResponse|SampleLogger|DebugScreenOverlay" > inspect/files.txt || true
+          javap -p -c -classpath "$jar" net.minecraft.client.multiplayer.PingDebugMonitor > inspect/PingDebugMonitor.txt || true
+          javap -p -classpath "$jar" net.minecraft.util.debugchart.LocalSampleLogger net.minecraft.util.debugchart.AbstractSampleLogger net.minecraft.network.protocol.ping.ServerboundPingRequestPacket net.minecraft.network.protocol.ping.ClientboundPongResponsePacket > inspect/Samples.txt || true
+          javap -p -classpath "$jar" net.minecraft.client.gui.components.DebugScreenOverlay | grep -iE "ping|network" > inspect/Overlay.txt || true
+          javap -p -classpath "$jar" net.minecraft.client.multiplayer.ClientPacketListener | grep -E " send\(|getConnection" > inspect/Send.txt || true
       - name: Upload inspection (temporary)
         uses: actions/upload-artifact@v4
         with:
