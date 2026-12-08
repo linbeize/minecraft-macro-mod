@@ -97,7 +97,7 @@
   "macro_mod.chevents.ends_in": "剩余 %s",
   "macro_mod.chevents.starts_in": "%s 后开始",
   "macro_mod.chevents.toggle": "显示：%s",
-  "macro_mod.chevents.toggle.tooltip": "只在矮人矿山、水晶洞窟和冰洞里显示矿洞事件，其他地方自动隐藏。开启时大约每分钟从 api.soopy.dev 获取一次数据",
+  "macro_mod.chevents.toggle.tooltip": "显示矿洞事件，在地牢（副本）里自动隐藏，其他地方都显示。开启时大约每分钟从 api.soopy.dev 获取一次数据",
   "macro_mod.chevents.reset": "重置位置",
   "macro_mod.chevents.drag_hint": "拖动方框来移动位置",
   "macro_mod.chevents.off_hint": "当前已关闭，开启后才会在游戏中显示（关闭时也可以调整位置）",

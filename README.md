@@ -63,7 +63,7 @@
 在游戏中显示 Hypixel SkyBlock 矮人矿山 / 水晶洞窟当前和即将开始的事件（剩余时间、大厅数），数据来自 [api.soopy.dev](https://api.soopy.dev/skyblock/chevents/get)。
 
 - 宏管理器底栏“矿洞事件”或 `/mmacro chevents` 打开设置界面：开关显示、**拖动方框调整位置**、重置位置
-- 默认关闭；开启后**只在矮人矿山 / 水晶洞窟 / 冰洞里显示**（其他地方自动隐藏，也不请求数据），大约每分钟请求一次
+- 默认关闭；开启后**除了地牢（副本）里自动隐藏，其他地方都显示**；大约每分钟请求一次（在地牢里不请求）。地牢判断：`/locraw` 的 mode 是 `dungeon`（地牢大厅 Dungeon Hub 不算）、Tab 的 `Area:` 行或计分板上的 `The Catacombs`
 
 ## Skyblock 功能：冰洞尸体高亮 / 实时聊天 / 冰洞分享
 
