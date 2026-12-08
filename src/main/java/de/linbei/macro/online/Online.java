@@ -153,6 +153,11 @@ public final class Online {
         return HypixelLocation.inMiningArea();
     }
 
+    /** Inside a dungeon run (not the Dungeon Hub). */
+    public static boolean inDungeon() {
+        return HypixelLocation.inDungeon();
+    }
+
     public static Component statusText() {
         return switch (XsdChat.state()) {
             case OFF -> Component.translatable("macro_mod.xsdc.state.off").withStyle(ChatFormatting.GRAY);

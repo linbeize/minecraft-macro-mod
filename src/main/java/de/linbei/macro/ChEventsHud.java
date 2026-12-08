@@ -27,8 +27,8 @@ public final class ChEventsHud {
                     Minecraft mc = Minecraft.getInstance();
                     // The position editor draws its own copy (the HUD would sit under the screen).
                     if (!MacroModClient.settings().chEvents || Compat.screen(mc) instanceof ChEventsScreen) return;
-                    // Only where the events matter: Dwarven Mines, Crystal Hollows, Mineshafts.
-                    if (!de.linbei.macro.online.Online.inMiningArea()) return;
+                    // Shown everywhere except inside a dungeon run.
+                    if (de.linbei.macro.online.Online.inDungeon()) return;
                     draw(graphics, mc.font, lines(), false);
                 });
     }

@@ -119,7 +119,7 @@ public class MacroModClient implements ClientModInitializer {
         de.linbei.macro.online.Online.tick(client);
         UpdateChecker.tick(client);
         // Also fetch while the position editor is open, so its preview has real data.
-        ChEvents.tick((settings.chEvents && client.level != null && de.linbei.macro.online.Online.inMiningArea())
+        ChEvents.tick((settings.chEvents && client.level != null && !de.linbei.macro.online.Online.inDungeon())
                 || Compat.screen(client) instanceof ChEventsScreen);
     }
 

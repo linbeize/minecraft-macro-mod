@@ -182,7 +182,7 @@ public final class MineshaftCorpses {
         out.add(Component.literal("corpseHighlight=" + MacroModClient.settings().corpseHighlight
                 + " locraw=" + HypixelLocation.gameType() + "/" + HypixelLocation.mode()
                 + " sidebarShaft=" + HypixelLocation.sidebarSaysMineshaft()
-                + " tabArea=" + HypixelLocation.tabArea() + " miningArea=" + HypixelLocation.inMiningArea()
+                + " tabArea=" + HypixelLocation.tabArea() + " miningArea=" + HypixelLocation.inMiningArea() + " dungeon=" + HypixelLocation.inDungeon()
                 + " shaftCode=" + MineshaftShare.detectShaft(mc)
                 + " inMineshaft=" + HypixelLocation.inMineshaft()));
         out.add(Component.literal("corpses=" + corpses.size() + " looted=" + looted.size() + " littlefoot=" + littlefoot.size()

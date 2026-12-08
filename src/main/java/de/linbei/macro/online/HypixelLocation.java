@@ -52,6 +52,14 @@ final class HypixelLocation {
     private static final Set<String> MINING_MODES = Set.of("mining_3", "crystal_hollows", "mineshaft");
     private static final Set<String> MINING_AREAS = Set.of("Dwarven Mines", "Crystal Hollows", "Glacite Mineshafts");
 
+    /** Sidebar shows "The Catacombs (F7)" etc.: inside a dungeon run (not the Dungeon Hub). */
+    private static volatile boolean sidebarDungeon;
+
+    /** Inside a dungeon run: /locraw mode "dungeon" (the hub is "dungeon_hub"), tab area, or the sidebar. */
+    static boolean inDungeon() {
+        return "dungeon".equals(mode) || "Dungeon".equalsIgnoreCase(tabArea) || sidebarDungeon;
+    }
+
     /** Dwarven Mines (incl. Glacite Tunnels), Crystal Hollows or a Glacite Mineshaft. */
     static boolean inMiningArea() {
         return MINING_MODES.contains(mode) || MINING_AREAS.contains(tabArea) || sidebarMineshaft;
@@ -81,6 +89,7 @@ final class HypixelLocation {
         gameType = "";
         mode = "";
         sidebarMineshaft = false;
+        sidebarDungeon = false;
         tabArea = "";
         sidebarTimer = 0;
         askAt = System.currentTimeMillis() + ASK_DELAY_MS;
@@ -92,6 +101,7 @@ final class HypixelLocation {
             Minecraft mc = Minecraft.getInstance();
             sidebarMineshaft = MineshaftShare.detectShaft(mc) != null
                     || MineshaftShare.scoreboardLines(mc).stream().anyMatch(l -> l.contains("Glacite Mineshafts"));
+            sidebarDungeon = MineshaftShare.scoreboardLines(mc).stream().anyMatch(l -> l.contains("The Catacombs"));
             tabArea = readTabArea(mc);
         }
         if (askAt == 0 || System.currentTimeMillis() < askAt) return;
