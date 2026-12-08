@@ -3,7 +3,9 @@ package de.linbei.macro.mixin;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.world.entity.Entity;
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +21,11 @@ class MixinTargetsTest {
     @Test
     void turnTargetExists() throws Exception {
         assertNotNull(Entity.class.getMethod("turn", double.class, double.class));
+    }
+
+    @Test
+    void pongTargetExists() throws Exception {
+        assertNotNull(ClientPacketListener.class.getMethod("handlePongResponse", ClientboundPongResponsePacket.class));
     }
 
     @Test

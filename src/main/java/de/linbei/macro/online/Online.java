@@ -61,6 +61,7 @@ public final class Online {
         if (s.ircEnabled) MineshaftShare.tick();
         MineshaftCorpses.tick(mc);
         PartyCommands.tick(mc);
+        PingMeter.tick(mc);
     }
 
     private static MacroSettings.Settings settings() {

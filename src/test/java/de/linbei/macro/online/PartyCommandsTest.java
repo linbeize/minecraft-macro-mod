@@ -77,6 +77,22 @@ class PartyCommandsTest {
     }
 
     @Test
+    void ownMessagesOnlyTriggerAllinviteTpsAndPing() {
+        assertTrue(PartyCommands.selfTriggerable(PartyCommands.Action.ALLINVITE));
+        assertTrue(PartyCommands.selfTriggerable(PartyCommands.Action.PING));
+        assertTrue(PartyCommands.selfTriggerable(PartyCommands.Action.TPS));
+        assertFalse(PartyCommands.selfTriggerable(PartyCommands.Action.WARP));
+        assertFalse(PartyCommands.selfTriggerable(PartyCommands.Action.TRANSFER));
+        assertFalse(PartyCommands.selfTriggerable(PartyCommands.Action.INVITE));
+    }
+
+    @Test
+    void pingIsAveragedAndRounded() {
+        assertEquals("Ping: 43ms", PingMeter.format(java.util.List.of(40L, 44L, 45L)));
+        assertEquals("Ping: 12ms", PingMeter.format(java.util.List.of(12L)));
+    }
+
+    @Test
     void stripsRankFromNames() {
         assertEquals("Steve", PartyCommands.plainName("[MVP+] Steve"));
         assertEquals("Steve", PartyCommands.plainName("Steve"));
