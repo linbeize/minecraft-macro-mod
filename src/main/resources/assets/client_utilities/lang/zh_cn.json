@@ -250,7 +250,7 @@
   "macro_mod.sprint.show_sneak": "潜行：%s",
   "macro_mod.sprint.show_sneak.tooltip": "是否显示潜行状态",
   "macro_mod.sprint.show_swim": "游泳：%s",
-  "macro_mod.sprint.show_swim.tooltip": "开启后，在游泳姿态时显示“游泳”而不是“疾跑”",
+  "macro_mod.sprint.show_swim.tooltip": "简短 / 图标样式下，游泳姿态时显示“游泳”而不是“疾跑”（详细样式不受影响）",
   "macro_mod.sprint.doll": "纸娃娃：%s",
   "macro_mod.sprint.doll.tooltip": "在屏幕上显示一个你的角色小人，能看到别人眼里的你（潜行、游泳、鞘翅姿态等）",
   "macro_mod.sprint.doll_pos": "娃娃：%s",

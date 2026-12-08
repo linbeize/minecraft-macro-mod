@@ -49,4 +49,35 @@ class SprintHudTest {
         assertEquals(TOP_LEFT, SprintHud.Anchor.parse("nonsense", TOP_LEFT));
         assertEquals(TOP_RIGHT, SprintHud.Anchor.parse("", TOP_RIGHT));
     }
+
+    // ---- which statuses show (matches the original mod's bytecode)
+
+    private static java.util.List<SprintHud.Entry> show(int style, boolean sprintKey, boolean sneakKey, boolean swimPose) {
+        return SprintHud.entries(style, true, true, true, sprintKey, sneakKey, swimPose, true, false);
+    }
+
+    @Test
+    void sprintAndSneakShowWhileTheirKeysAreDown() {
+        assertEquals(java.util.List.of(), show(SprintHud.STYLE_FULL, false, false, false));
+        assertEquals(java.util.List.of(new SprintHud.Entry("sprint", true)), show(SprintHud.STYLE_FULL, true, false, false));
+        assertEquals(java.util.List.of(new SprintHud.Entry("shift", false)), show(SprintHud.STYLE_SHORT, false, true, false));
+        assertEquals(2, show(SprintHud.STYLE_ICON, true, true, false).size());
+    }
+
+    @Test
+    void swimmingOnlyCountsInShortAndIconStyles() {
+        // Verbose: swimming alone shows nothing, and never turns the text into "swimming".
+        assertEquals(java.util.List.of(), show(SprintHud.STYLE_FULL, false, false, true));
+        assertEquals("sprint", show(SprintHud.STYLE_FULL, true, false, true).get(0).kind());
+        // Short / icon: swimming alone shows "swim", and replaces "sprint" while sprinting.
+        assertEquals("swim", show(SprintHud.STYLE_SHORT, false, false, true).get(0).kind());
+        assertEquals("swim", show(SprintHud.STYLE_ICON, true, false, true).get(0).kind());
+    }
+
+    @Test
+    void switchesTurnPartsOff() {
+        assertEquals(java.util.List.of(), SprintHud.entries(SprintHud.STYLE_SHORT, false, true, false, true, false, true, true, true));
+        assertEquals(java.util.List.of(new SprintHud.Entry("shift", true)),
+                SprintHud.entries(SprintHud.STYLE_SHORT, false, true, false, true, true, true, true, true));
+    }
 }
