@@ -54,6 +54,7 @@ public final class MacroSettings {
         s.chatCopy = Boolean.parseBoolean(p.getProperty("chatCopy", Boolean.toString(s.chatCopy)));
         s.infiniteChat = Boolean.parseBoolean(p.getProperty("infiniteChat", Boolean.toString(s.infiniteChat)));
         s.updateCheck = Boolean.parseBoolean(p.getProperty("updateCheck", Boolean.toString(s.updateCheck)));
+        s.updateMirrors = p.getProperty("updateMirrors", s.updateMirrors);
         s.partyCommands = Boolean.parseBoolean(p.getProperty("partyCommands", Boolean.toString(s.partyCommands)));
         s.partyTransfer = Boolean.parseBoolean(p.getProperty("partyTransfer", Boolean.toString(s.partyTransfer)));
         s.partyDungeon = Boolean.parseBoolean(p.getProperty("partyDungeon", Boolean.toString(s.partyDungeon)));
@@ -94,6 +95,7 @@ public final class MacroSettings {
             p.setProperty("chatCopy", Boolean.toString(s.chatCopy));
             p.setProperty("infiniteChat", Boolean.toString(s.infiniteChat));
             p.setProperty("updateCheck", Boolean.toString(s.updateCheck));
+            p.setProperty("updateMirrors", s.updateMirrors);
             p.setProperty("partyCommands", Boolean.toString(s.partyCommands));
             p.setProperty("partyTransfer", Boolean.toString(s.partyTransfer));
             p.setProperty("partyDungeon", Boolean.toString(s.partyDungeon));
@@ -158,6 +160,8 @@ public final class MacroSettings {
         public boolean infiniteChat = true;
         /** Check GitHub for a newer release at startup and say so in chat. */
         public boolean updateCheck = true;
+        /** GitHub proxy prefixes (space separated) used for update checks and the "accelerated download" links. */
+        public String updateMirrors = UpdateChecker.DEFAULT_MIRRORS;
         /** Party chat commands (!warp, !allinv, !ping, !tps, !pt). */
         public boolean partyCommands = true;
         /** !pt / !ptme hands the party over, so it has its own switch. */

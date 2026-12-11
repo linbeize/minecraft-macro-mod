@@ -125,6 +125,11 @@
 - `/mmacro update` 随时手动检查
 - 设置界面里的“自动检查更新”可以关闭（默认开启）
 
+**国内访问 GitHub 慢时：**
+- 检查更新会**同时**向多个来源要同一份很小的版本信息（`update-info` 分支上的 `latest.json`）：GitHub 直连、两个 GitHub 加速代理、jsDelivr 的几个域名，以及 GitHub API；哪个先到、版本最新就用哪个，任何一个慢或打不开都不影响结果
+- 聊天里除了 `[下载 jar]`（GitHub）还有 `[加速下载1]` `[加速下载2]`（经代理下载同一个文件）。鼠标悬停能看到链接和这个 jar 的 **SHA-256**，下载后可以核对：`certutil -hashfile 文件名.jar SHA256`
+- 加速代理是第三方服务，不保证长期可用。可以在 `config/macro_mod/settings.properties` 里用 `updateMirrors=https://代理A/ https://代理B/`（空格分隔，最多 4 个，必须是 https）换成自己信得过的
+
 ## 文件
 
 - 脚本：`config/macro_mod/scripts/<名称>.txt`

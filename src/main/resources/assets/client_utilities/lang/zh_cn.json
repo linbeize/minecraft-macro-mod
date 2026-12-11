@@ -274,5 +274,8 @@
   "macro_mod.sprint.swim.icon": "🏊",
 
   "macro_mod.online.party_dungeon": "!f7 / !m7 进本指令：%s",
-  "macro_mod.online.party_dungeon.tooltip": "队友在队伍聊天发 !f1-!f7、!m1-!m7（!e 是入口）时，你是队长就自动 /joininstance 带队进对应的地牢楼层。你已经在地牢里时不会执行。队伍里有不熟的人时建议关闭"
+  "macro_mod.online.party_dungeon.tooltip": "队友在队伍聊天发 !f1-!f7、!m1-!m7（!e 是入口）时，你是队长就自动 /joininstance 带队进对应的地牢楼层。你已经在地牢里时不会执行。队伍里有不熟的人时建议关闭",
+
+  "macro_mod.update.mirror": "加速下载%s",
+  "macro_mod.update.mirror_note": "第三方加速代理（国内访问 GitHub 慢时用），下载后可核对 SHA-256"
 }

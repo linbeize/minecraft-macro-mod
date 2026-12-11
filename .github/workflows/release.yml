@@ -101,3 +101,39 @@ jobs:
               --verify-tag \
               --generate-notes
           fi
+
+      # latest.json on the update-info branch is what the in-game update check reads. It is fetched
+      # from raw.githubusercontent.com, GitHub proxies and jsDelivr (github.com / api.github.com
+      # are slow or blocked in some regions), so it is small and has no secrets.
+      - name: Publish update info
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          # Re-running an old tag must not roll the update info back.
+          latest=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          if [ "$latest" != "$TAG" ]; then
+            echo "$TAG is not the latest release ($latest); leaving update info alone"
+            exit 0
+          fi
+          assets='{}'
+          for f in dist/*.jar; do
+            name=$(basename "$f")
+            mc=$(echo "$name" | sed -E 's/.*\+mc([0-9.]+)\.jar/\1/')
+            sha=$(sha256sum "$f" | cut -d' ' -f1)
+            assets=$(echo "$assets" | jq -c --arg mc "$mc" --arg n "$name" --arg s "$sha" '. + {($mc): {name: $n, sha256: $s}}')
+          done
+          mkdir info
+          jq -n --arg v "${TAG#v}" --arg t "$TAG" --arg p "https://github.com/$REPO/releases/tag/$TAG" --argjson a "$assets" \
+            '{version: $v, tag: $t, page: $p, assets: $a}' > info/latest.json
+          cat info/latest.json
+          cd info
+          git init -q -b update-info
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest.json
+          git commit -q -m "update info for $TAG"
+          git push -f -q "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" update-info
+          # jsDelivr caches branches for hours; ask it to refresh (best effort).
+          curl -fsS -m 20 "https://purge.jsdelivr.net/gh/${REPO}@update-info/latest.json" || true

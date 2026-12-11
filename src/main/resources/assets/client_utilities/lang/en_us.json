@@ -274,5 +274,8 @@
   "macro_mod.sprint.swim.icon": "🏊",
 
   "macro_mod.online.party_dungeon": "!f7 / !m7 dungeon commands: %s",
-  "macro_mod.online.party_dungeon.tooltip": "When a party member types !f1-!f7 or !m1-!m7 (!e is the entrance) in party chat and you lead the party, run /joininstance for that dungeon floor. Not while you are already inside a dungeon. Turn off when partying with strangers"
+  "macro_mod.online.party_dungeon.tooltip": "When a party member types !f1-!f7 or !m1-!m7 (!e is the entrance) in party chat and you lead the party, run /joininstance for that dungeon floor. Not while you are already inside a dungeon. Turn off when partying with strangers",
+
+  "macro_mod.update.mirror": "Mirror %s",
+  "macro_mod.update.mirror_note": "Third-party GitHub proxy (for when GitHub is slow); compare the SHA-256 after downloading"
 }
