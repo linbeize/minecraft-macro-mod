@@ -56,6 +56,7 @@ public final class MacroSettings {
         s.updateCheck = Boolean.parseBoolean(p.getProperty("updateCheck", Boolean.toString(s.updateCheck)));
         s.partyCommands = Boolean.parseBoolean(p.getProperty("partyCommands", Boolean.toString(s.partyCommands)));
         s.partyTransfer = Boolean.parseBoolean(p.getProperty("partyTransfer", Boolean.toString(s.partyTransfer)));
+        s.partyDungeon = Boolean.parseBoolean(p.getProperty("partyDungeon", Boolean.toString(s.partyDungeon)));
         s.partyDmInvite = Boolean.parseBoolean(p.getProperty("partyDmInvite", Boolean.toString(s.partyDmInvite)));
         s.sprintHud = Boolean.parseBoolean(p.getProperty("sprintHud", Boolean.toString(s.sprintHud)));
         s.sprintStyle = (int) Math.floorMod((long) parseInt(p.getProperty("sprintStyle"), s.sprintStyle), 3L);
@@ -95,6 +96,7 @@ public final class MacroSettings {
             p.setProperty("updateCheck", Boolean.toString(s.updateCheck));
             p.setProperty("partyCommands", Boolean.toString(s.partyCommands));
             p.setProperty("partyTransfer", Boolean.toString(s.partyTransfer));
+            p.setProperty("partyDungeon", Boolean.toString(s.partyDungeon));
             p.setProperty("partyDmInvite", Boolean.toString(s.partyDmInvite));
             p.setProperty("sprintHud", Boolean.toString(s.sprintHud));
             p.setProperty("sprintStyle", Integer.toString(s.sprintStyle));
@@ -160,6 +162,8 @@ public final class MacroSettings {
         public boolean partyCommands = true;
         /** !pt / !ptme hands the party over, so it has its own switch. */
         public boolean partyTransfer = true;
+        /** !f1-!f7 / !m1-!m7 in party chat -> /joininstance (a party member can send you into a dungeon). */
+        public boolean partyDungeon = true;
         /** Someone private-messages you "!inv" -> /p invite them. */
         public boolean partyDmInvite = true;
         /** Sprint / sneak / swim status on the HUD (Toggle Sprint Display feature set). Off by default. */

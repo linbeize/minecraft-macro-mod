@@ -25,9 +25,9 @@ public class OnlineScreen extends Screen {
 
     @Override
     protected void init() {
-        // Two columns (chat & corpses | XSDChat & Mineshaft sharing) when there is room, else one.
-        boolean twoCols = this.width >= 2 * W + 30;
-        int colW = twoCols ? W : Math.min(W, this.width - 20);
+        // Two columns (chat, party commands | XSDChat, Mineshaft sharing, corpses) when there is room, else one.
+        boolean twoCols = this.width >= 380;
+        int colW = twoCols ? Math.min(W, (this.width - 30) / 2) : Math.min(W, this.width - 20);
         int leftX = twoCols ? this.width / 2 - colW - 5 : (this.width - colW) / 2;
         int rightX = twoCols ? this.width / 2 + 5 : leftX;
         int y = 44;
@@ -60,6 +60,7 @@ public class OnlineScreen extends Screen {
         });
         buttons.get(Online.Option.SHAFT_AUTO_INVITE).active = irc && Online.get(Online.Option.SHAFT_BROADCAST);
         buttons.get(Online.Option.PARTY_TRANSFER).active = Online.get(Online.Option.PARTY_CMDS);
+        buttons.get(Online.Option.PARTY_DUNGEON).active = Online.get(Online.Option.PARTY_CMDS);
         buttons.get(Online.Option.PARTY_DM_INVITE).active = Online.get(Online.Option.PARTY_CMDS);
     }
 

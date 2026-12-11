@@ -93,6 +93,34 @@ class PartyCommandsTest {
     }
 
     @Test
+    void dungeonFloorCommands() {
+        var f7 = PartyCommands.match("!f7");
+        assertEquals(PartyCommands.Action.DUNGEON, f7.action());
+        assertTrue(f7.leaderOnly());
+        assertEquals("CATACOMBS_FLOOR_SEVEN", f7.data());
+        assertEquals("MASTER_CATACOMBS_FLOOR_SEVEN", PartyCommands.match("!M7").data());
+        assertEquals("MASTER_CATACOMBS_FLOOR_THREE", PartyCommands.match(".m3 pls").data());
+        assertEquals("CATACOMBS_FLOOR_ONE", PartyCommands.match("?f1").data());
+        assertEquals("CATACOMBS_ENTRANCE", PartyCommands.match("!e").data());
+        assertEquals("CATACOMBS_ENTRANCE", PartyCommands.match("!f0").data());
+        assertEquals("CATACOMBS_ENTRANCE", PartyCommands.match("!entrance").data());
+    }
+
+    @Test
+    void onlyRealFloorsAreAccepted() {
+        for (String bad : new String[]{"!f8", "!m0", "!m8", "!f", "!m", "!f77", "!fm7", "!f7;p disband", "!ff", "!x7"}) {
+            assertNull(PartyCommands.match(bad), bad);
+        }
+        // Whatever is typed after the label never reaches the command.
+        assertEquals("CATACOMBS_FLOOR_SEVEN", PartyCommands.match("!f7 /p disband").data());
+    }
+
+    @Test
+    void dungeonCommandsAreNeverTriggeredByYourOwnMessages() {
+        assertFalse(PartyCommands.selfTriggerable(PartyCommands.Action.DUNGEON));
+    }
+
+    @Test
     void stripsRankFromNames() {
         assertEquals("Steve", PartyCommands.plainName("[MVP+] Steve"));
         assertEquals("Steve", PartyCommands.plainName("Steve"));

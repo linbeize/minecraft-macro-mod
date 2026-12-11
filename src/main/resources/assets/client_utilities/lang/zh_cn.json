@@ -219,7 +219,7 @@
   "macro_mod.update.failed": "检查更新失败（无法连接 GitHub）",
 
   "macro_mod.online.party_cmds": "队伍聊天指令：%s",
-  "macro_mod.online.party_cmds.tooltip": "队友在队伍聊天里发 !w / !warp / !allinv / !inv <玩家> / !ping / !tps / !pt 时，你的客户端自动执行对应命令（warp、allinv、inv、pt 只在你是队长时）。屏蔽某人：/mmacro pc ignore <玩家>",
+  "macro_mod.online.party_cmds.tooltip": "队友在队伍聊天里发 !w / !warp / !allinv / !inv <玩家> / !f7 / !m7 / !ping / !tps / !pt 时，你的客户端自动执行对应命令（warp、allinv、inv、进本、pt 只在你是队长时）。屏蔽某人：/mmacro pc ignore <玩家>",
   "macro_mod.online.party_transfer": "!pt 转让队长：%s",
   "macro_mod.online.party_transfer.tooltip": "队友发 !pt / !ptme / !transfer 时把队长转给他。队伍里有不熟的人时建议关闭",
   "macro_mod.pc.running": "执行 %s（%s 的指令）",
@@ -271,5 +271,8 @@
   "macro_mod.sprint.shift.short": "潜行中",
   "macro_mod.sprint.shift.icon": "🦵",
   "macro_mod.sprint.swim.short": "游泳中",
-  "macro_mod.sprint.swim.icon": "🏊"
+  "macro_mod.sprint.swim.icon": "🏊",
+
+  "macro_mod.online.party_dungeon": "!f7 / !m7 进本指令：%s",
+  "macro_mod.online.party_dungeon.tooltip": "队友在队伍聊天发 !f1-!f7、!m1-!m7（!e 是入口）时，你是队长就自动 /joininstance 带队进对应的地牢楼层。你已经在地牢里时不会执行。队伍里有不熟的人时建议关闭"
 }
