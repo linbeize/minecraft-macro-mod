@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
  *   !allinv !allinvite    -> /p settings allinvite   (leader only, 2 s cooldown)
  *   !inv !invite &lt;name&gt;  -> /p invite &lt;name&gt;       (leader only)
  *   private message !inv  -> /p invite &lt;sender&gt;     (10 s per player)
+ *   !f1-!f7 !m1-!m7 !e    -> /joininstance &lt;dungeon floor&gt; (leader only, not inside a dungeon)
  *   !ping                 -> your ping in party chat (3 s cooldown)
  *   !tps                  -> server TPS in party chat (3 s cooldown)
  * </pre>
@@ -32,9 +33,16 @@ import java.util.regex.Pattern;
  * (/mmacro pc ignore) are skipped.
  */
 public final class PartyCommands {
-    enum Action { TRANSFER, WARP, ALLINVITE, PING, TPS, INVITE }
+    enum Action { TRANSFER, WARP, ALLINVITE, PING, TPS, INVITE, DUNGEON }
 
-    record Spec(Action action, boolean leaderOnly, long cooldownMs) {}
+    /** {@code data} is the Hypixel instance id for DUNGEON, unused otherwise. */
+    record Spec(Action action, boolean leaderOnly, long cooldownMs, String data) {
+        Spec(Action action, boolean leaderOnly, long cooldownMs) {
+            this(action, leaderOnly, cooldownMs, null);
+        }
+    }
+
+    private static final String[] FLOOR_WORDS = {"ENTRANCE", "ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN"};
 
     private static final Map<String, Spec> COMMANDS = Map.ofEntries(
             Map.entry("pt", new Spec(Action.TRANSFER, true, 0)),
@@ -112,7 +120,22 @@ public final class PartyCommands {
     static Spec match(String message) {
         if (message.length() < 2 || ".!?".indexOf(message.charAt(0)) < 0) return null;
         String label = message.substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
-        return COMMANDS.get(label);
+        Spec spec = COMMANDS.get(label);
+        if (spec != null) return spec;
+        String instance = dungeonInstance(label);
+        return instance == null ? null : new Spec(Action.DUNGEON, true, 3_000, instance);
+    }
+
+    /**
+     * "f7" -> CATACOMBS_FLOOR_SEVEN, "m3" -> MASTER_CATACOMBS_FLOOR_THREE, "f0" / "e" -> the entrance.
+     * Only these exact labels; nothing from the chat message is ever put into the command.
+     */
+    static String dungeonInstance(String label) {
+        if (label.equals("e") || label.equals("entrance") || label.equals("f0")) return "CATACOMBS_ENTRANCE";
+        if (label.length() != 2 || (label.charAt(0) != 'f' && label.charAt(0) != 'm')) return null;
+        int floor = label.charAt(1) - '0';
+        if (floor < 1 || floor > 7) return null;
+        return (label.charAt(0) == 'm' ? "MASTER_CATACOMBS_FLOOR_" : "CATACOMBS_FLOOR_") + FLOOR_WORDS[floor];
     }
 
     /** Commands your own party-chat message may trigger (you are the one asking). */
@@ -206,6 +229,8 @@ public final class PartyCommands {
             return;
         }
         if (spec.action() == Action.TRANSFER && !s.partyTransfer) return;
+        // Not while you are already inside a dungeon run.
+        if (spec.action() == Action.DUNGEON && (!s.partyDungeon || HypixelLocation.inDungeon())) return;
         if (spec.leaderOnly() && !mayLead(me)) return;
         long now = System.currentTimeMillis();
         if (now - lastRun[spec.action().ordinal()] < spec.cooldownMs()) return;
@@ -217,6 +242,7 @@ public final class PartyCommands {
             case TRANSFER -> run(mc, "p transfer " + sender, sender);
             case WARP -> run(mc, "p warp", sender);
             case ALLINVITE -> run(mc, "p settings allinvite", sender);
+            case DUNGEON -> run(mc, "joininstance " + spec.data(), sender);
             case INVITE -> {
                 // "!invite <name>" from a party member; the name is validated, never raw text.
                 String target = argument(message);

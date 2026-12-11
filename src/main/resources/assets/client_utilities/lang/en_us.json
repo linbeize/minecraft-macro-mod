@@ -219,7 +219,7 @@
   "macro_mod.update.failed": "Update check failed (couldn't reach GitHub)",
 
   "macro_mod.online.party_cmds": "Party chat commands: %s",
-  "macro_mod.online.party_cmds.tooltip": "When party members type !w / !warp / !allinv / !inv <player> / !ping / !tps / !pt in party chat, run the matching command (warp, allinv, inv and pt only while you lead the party). Ignore someone: /mmacro pc ignore <player>",
+  "macro_mod.online.party_cmds.tooltip": "When party members type !w / !warp / !allinv / !inv <player> / !f7 / !m7 / !ping / !tps / !pt in party chat, run the matching command (warp, allinv, inv, dungeon and pt only while you lead the party). Ignore someone: /mmacro pc ignore <player>",
   "macro_mod.online.party_transfer": "!pt transfers party: %s",
   "macro_mod.online.party_transfer.tooltip": "Hand the party to whoever types !pt / !ptme / !transfer. Turn off when partying with strangers",
   "macro_mod.pc.running": "Running %s (%s's command)",
@@ -271,5 +271,8 @@
   "macro_mod.sprint.shift.short": "Sneaking",
   "macro_mod.sprint.shift.icon": "🦵",
   "macro_mod.sprint.swim.short": "Swimming",
-  "macro_mod.sprint.swim.icon": "🏊"
+  "macro_mod.sprint.swim.icon": "🏊",
+
+  "macro_mod.online.party_dungeon": "!f7 / !m7 dungeon commands: %s",
+  "macro_mod.online.party_dungeon.tooltip": "When a party member types !f1-!f7 or !m1-!m7 (!e is the entrance) in party chat and you lead the party, run /joininstance for that dungeon floor. Not while you are already inside a dungeon. Turn off when partying with strangers"
 }
