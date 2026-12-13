@@ -277,5 +277,20 @@
   "macro_mod.online.party_dungeon.tooltip": "When a party member types !f1-!f7 or !m1-!m7 (!e is the entrance) in party chat and you lead the party, run /joininstance for that dungeon floor. Not while you are already inside a dungeon. Turn off when partying with strangers",
 
   "macro_mod.update.mirror": "Mirror %s",
-  "macro_mod.update.mirror_note": "Third-party GitHub proxy (for when GitHub is slow); compare the SHA-256 after downloading"
+  "macro_mod.update.mirror_note": "Third-party GitHub proxy (for when GitHub is slow); compare the SHA-256 after downloading",
+
+  "macro_mod.update.notes": "What's new:",
+  "macro_mod.update.auto": "Auto update",
+  "macro_mod.update.auto.hover": "Downloads the new version, checks its SHA-256 (only offered when two independent sources agree on it), and replaces the old version when you close the game. The new version runs next launch",
+  "macro_mod.update.auto_unavailable": "Auto update unavailable: the file's checksum couldn't be confirmed by two independent sources. Please use a download link above",
+  "macro_mod.update.install.no_update": "There is no newer version to install (check first with /mmacro update)",
+  "macro_mod.update.install.not_installable": "Not running from a jar file (dev environment?), so it can't update itself",
+  "macro_mod.update.install.bad_name": "The download's file name isn't valid; cancelled",
+  "macro_mod.update.install.busy": "Already downloading, please wait",
+  "macro_mod.update.install.downloading": "Downloading and verifying %s ...",
+  "macro_mod.update.install.done": "Downloaded and SHA-256 verified. When you close the game the old version is replaced with %s; it runs next launch",
+  "macro_mod.update.install.failed": "Auto update failed: %s",
+  "macro_mod.update.install.stage_failed": "Couldn't write the new version. Update manually: after closing the game, rename %s in the mods folder to %s and delete the old jar",
+  "macro_mod.update.leftover": "The update downloaded last time was not swapped in. After closing the game, rename %s in the mods folder to %s and delete the old jar",
+  "macro_mod.update.open_folder": "Open mods folder"
 }

@@ -1,5 +1,6 @@
 package de.linbei.macro;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -18,8 +19,14 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -32,7 +39,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * ({@code latest.json}, written by the release workflow to the {@code update-info} branch) is
  * requested from several places at once: GitHub directly, GitHub through public proxies, and the
  * jsDelivr CDN, plus the GitHub API. The newest answer wins, and a slow or dead source never
- * blocks the others. The chat message offers the proxied download links next to GitHub's.
+ * blocks the others. The chat message shows what changed and offers download links, including
+ * proxied ones, and (when the file's SHA-256 is confirmed by two independent sources) an
+ * "auto update" button handled by {@link UpdateInstaller}.
  */
 public final class UpdateChecker {
     private static final String REPO = "linbeize/minecraft-macro-mod";
@@ -45,9 +54,22 @@ public final class UpdateChecker {
 
     private static final long PER_REQUEST_SECONDS = 6;
     private static final long OVERALL_SECONDS = 8;
+    private static final int MAX_NOTES = 8;
+    private static final int MAX_NOTE_CHARS = 100;
 
-    /** Result of a check. {@code jarUrl} is the GitHub URL; {@code sha256} may be null. */
-    public record Release(String version, String pageUrl, String jarUrl, String sha256) {}
+    /**
+     * Result of a check. {@code jarUrl} is the GitHub URL of the jar for this Minecraft version;
+     * {@code sha256} may be null; {@code sha256Confirmed} means at least two independent sources
+     * gave the same checksum (required for auto update).
+     */
+    public record Release(String version, String pageUrl, String jarUrl, String sha256, List<String> notes, boolean sha256Confirmed) {
+        Release(String version, String pageUrl, String jarUrl, String sha256) {
+            this(version, pageUrl, jarUrl, sha256, List.of(), false);
+        }
+    }
+
+    /** One answer and who gave it ("github", "jsdelivr", or a proxy's host). */
+    record Seen(String operator, Release release) {}
 
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
@@ -63,6 +85,11 @@ public final class UpdateChecker {
     private static volatile boolean reportNext;
 
     private UpdateChecker() {}
+
+    /** The newest release found by the last check (null if none yet / failed). */
+    public static Release latest() {
+        return latest;
+    }
 
     /** "0.3.6+mc26.3" -> "0.3.6". */
     public static String currentVersion() {
@@ -109,7 +136,7 @@ public final class UpdateChecker {
         return out;
     }
 
-    /** Every place to ask: {url, isApi}. */
+    /** Every place to ask: {url, kind} with kind "info" (latest.json) or "api" (GitHub API shape). */
     static List<String[]> sources(List<String> mirrors) {
         List<String[]> out = new ArrayList<>();
         out.add(new String[]{RAW_INFO, "info"});
@@ -123,6 +150,21 @@ public final class UpdateChecker {
         return out;
     }
 
+    /**
+     * Who is behind a URL. GitHub's raw and API hosts are one operator, all jsDelivr hosts are
+     * one operator, every proxy is its own. Two answers only count as independent confirmation
+     * if they come from different operators.
+     */
+    static String operator(String url) {
+        // For "https://proxy/https://raw..." the operator is the proxy, i.e. the first host.
+        String host = URI.create(url).getHost();
+        if (host == null) return "?";
+        host = host.toLowerCase(Locale.ROOT);
+        if (host.equals("raw.githubusercontent.com") || host.equals("api.github.com") || host.equals("github.com")) return "github";
+        if (host.endsWith(".jsdelivr.net")) return "jsdelivr";
+        return host;
+    }
+
     private static void checkAsync() {
         if (inFlight) return;
         inFlight = true;
@@ -130,11 +172,11 @@ public final class UpdateChecker {
         List<String[]> sources = sources(mirrors(MacroModClient.settings().updateMirrors));
 
         AtomicInteger remaining = new AtomicInteger(sources.size());
-        java.util.concurrent.atomic.AtomicReference<Release> best = new java.util.concurrent.atomic.AtomicReference<>();
+        List<Seen> seen = new CopyOnWriteArrayList<>();
         AtomicBoolean done = new AtomicBoolean();
         Runnable finish = () -> {
             if (!done.compareAndSet(false, true)) return;
-            Release r = best.get();
+            Release r = combine(new ArrayList<>(seen));
             latest = r;
             failed = r == null;
             checked = true;
@@ -154,7 +196,7 @@ public final class UpdateChecker {
                 try {
                     if (err == null && resp.statusCode() == 200) {
                         Release r = source[1].equals("api") ? parse(resp.body(), suffix) : parseInfo(resp.body(), suffix);
-                        best.accumulateAndGet(r, UpdateChecker::newer);
+                        seen.add(new Seen(operator(source[0]), r));
                     } else if (err != null) {
                         MacroModClient.LOGGER.debug("Update source {} failed: {}", source[0], err.toString());
                     }
@@ -177,6 +219,40 @@ public final class UpdateChecker {
         return (a.sha256() != null || b.sha256() == null) ? a : b;
     }
 
+    /**
+     * Merges all answers: the newest version, its notes and jar URL, and a checksum that is only
+     * marked confirmed when two different operators gave the same one (a single compromised
+     * proxy can't both fake a file and vouch for it).
+     */
+    static Release combine(List<Seen> seen) {
+        Release best = null;
+        for (Seen s : seen) best = newer(best, s.release());
+        if (best == null) return null;
+
+        Map<String, Set<String>> operatorsBySha = new HashMap<>();
+        String jar = null;
+        List<String> notes = List.of();
+        String page = best.pageUrl();
+        for (Seen s : seen) {
+            Release r = s.release();
+            if (compare(r.version(), best.version()) != 0) continue;
+            if (r.jarUrl() != null && jar == null) jar = r.jarUrl();
+            if (!r.notes().isEmpty() && notes.isEmpty()) notes = r.notes();
+            if (r.sha256() != null) {
+                operatorsBySha.computeIfAbsent(r.sha256().toLowerCase(Locale.ROOT), k -> new HashSet<>()).add(s.operator());
+            }
+        }
+        String confirmed = null;
+        for (Map.Entry<String, Set<String>> e : operatorsBySha.entrySet()) {
+            if (e.getValue().size() >= 2) {
+                if (confirmed != null) { confirmed = null; break; } // two different "confirmed" checksums: trust neither
+                confirmed = e.getKey();
+            }
+        }
+        String sha = confirmed != null ? confirmed : operatorsBySha.keySet().stream().findFirst().orElse(null);
+        return new Release(best.version(), page, jar, sha, notes, confirmed != null);
+    }
+
     // ================================================================== parsing
 
     /** GitHub API "releases/latest" response. */
@@ -185,20 +261,29 @@ public final class UpdateChecker {
         String tag = o.get("tag_name").getAsString();
         String version = tag.startsWith("v") ? tag.substring(1) : tag;
         String page = o.has("html_url") ? o.get("html_url").getAsString() : RELEASES_PAGE;
-        String jar = null;
+        String jar = null, sha = null;
         if (o.has("assets") && !mcSuffix.isEmpty()) {
             for (JsonElement a : o.getAsJsonArray("assets")) {
                 JsonObject asset = a.getAsJsonObject();
                 String name = asset.get("name").getAsString();
-                if (name.endsWith(mcSuffix + ".jar")) jar = asset.get("browser_download_url").getAsString();
+                if (name.endsWith(mcSuffix + ".jar")) {
+                    jar = asset.get("browser_download_url").getAsString();
+                    // GitHub states a digest for release assets: "sha256:<hex>".
+                    if (asset.has("digest") && !asset.get("digest").isJsonNull()) {
+                        String d = asset.get("digest").getAsString();
+                        if (d.startsWith("sha256:")) sha = d.substring(7);
+                    }
+                }
             }
         }
-        return new Release(version, page, jar, null);
+        String notes = o.has("body") && !o.get("body").isJsonNull() ? o.get("body").getAsString() : "";
+        return new Release(version, page, jar, sha, notesFromMarkdown(notes), false);
     }
 
     /**
      * latest.json written by the release workflow:
-     * {"version":"0.3.12","tag":"v0.3.12","page":"...","assets":{"26.3":{"name":"...jar","sha256":"..."}}}
+     * {"version":"0.3.12","tag":"v0.3.12","page":"...","notes":["..."],
+     *  "assets":{"26.3":{"name":"...jar","sha256":"..."}}}
      */
     static Release parseInfo(String body, String mcSuffix) {
         JsonObject o = JsonParser.parseString(body).getAsJsonObject();
@@ -212,7 +297,39 @@ public final class UpdateChecker {
             jar = "https://github.com/" + REPO + "/releases/download/" + tag + "/" + asset.get("name").getAsString();
             if (asset.has("sha256")) sha = asset.get("sha256").getAsString();
         }
-        return new Release(version, page, jar, sha);
+        List<String> notes = new ArrayList<>();
+        if (o.has("notes") && o.get("notes").isJsonArray()) {
+            JsonArray arr = o.getAsJsonArray("notes");
+            for (JsonElement e : arr) {
+                String n = cleanNote(e.getAsString());
+                if (!n.isEmpty() && notes.size() < MAX_NOTES) notes.add(n);
+            }
+        }
+        return new Release(version, page, jar, sha, notes, false);
+    }
+
+    /** Bullet lines ("- x" / "* x") of a release body, without "by @user in URL" and "(#12)" tails. */
+    static List<String> notesFromMarkdown(String body) {
+        List<String> out = new ArrayList<>();
+        for (String line : body.split("\\R")) {
+            String t = line.trim();
+            if (!(t.startsWith("- ") || t.startsWith("* "))) continue;
+            String n = cleanNote(t.substring(2));
+            if (!n.isEmpty() && out.size() < MAX_NOTES) out.add(n);
+        }
+        return out;
+    }
+
+    static String cleanNote(String s) {
+        String n = s.trim()
+                .replaceAll("\\s+by @\\S+ in https?://\\S+$", "")      // generated notes: "title by @user in URL"
+                .replaceAll("\\s*[(（]#\\d+[)）]\\s*$", "")             // "(#32)" tails
+                .replaceAll("\\s+", " ")
+                .trim();
+        // Don't show the bump PR itself as a feature.
+        if (n.startsWith("chore: 版本号")) return "";
+        if (n.length() > MAX_NOTE_CHARS) n = n.substring(0, MAX_NOTE_CHARS - 1) + "…";
+        return n;
     }
 
     /**
@@ -278,8 +395,24 @@ public final class UpdateChecker {
                 line.append(Component.literal(" ")).append(
                         link(Component.translatable("macro_mod.update.mirror", n++), mirror + r.jarUrl(), extra));
             }
+            if (r.sha256Confirmed() && UpdateInstaller.canInstall()) {
+                line.append(Component.literal(" ")).append(Component.literal("[").append(Component.translatable("macro_mod.update.auto")).append("]")
+                        .withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN).withBold(true).withUnderlined(true)
+                                .withClickEvent(new ClickEvent.RunCommand("/mmacro update install"))
+                                .withHoverEvent(new HoverEvent.ShowText(Component.translatable("macro_mod.update.auto.hover")))));
+            }
         }
         print(mc, line);
+
+        if (!r.notes().isEmpty()) {
+            mc.player.sendSystemMessage(Component.translatable("macro_mod.update.notes").withStyle(ChatFormatting.GOLD));
+            for (String note : r.notes()) {
+                mc.player.sendSystemMessage(Component.literal("  • " + note).withStyle(ChatFormatting.WHITE));
+            }
+        }
+        if (r.jarUrl() != null && !r.sha256Confirmed() && UpdateInstaller.canInstall()) {
+            mc.player.sendSystemMessage(Component.translatable("macro_mod.update.auto_unavailable").withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 
     private static Component link(String key, String url, String extraHover) {
@@ -293,7 +426,7 @@ public final class UpdateChecker {
                         .withHoverEvent(new HoverEvent.ShowText(Component.literal(extraHover == null ? url : url + "\n" + extraHover))));
     }
 
-    private static void print(Minecraft mc, Component msg) {
+    static void print(Minecraft mc, Component msg) {
         mc.player.sendSystemMessage(Component.literal("[Client Utilities] ").withStyle(ChatFormatting.GOLD).append(msg));
     }
 }

@@ -87,19 +87,37 @@ jobs:
           path: dist
           merge-multiple: true
 
+      # The version bump PR that this tag points at lists what is new as "- ..." lines; those become
+      # the release notes and the "what's new" list shown in game. No such PR / no bullets: fall
+      # back to GitHub's generated notes.
+      - name: Collect release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          sha=$(git rev-parse HEAD)
+          gh api "repos/$REPO/commits/$sha/pulls" \
+            --jq '[.[] | select(.title | startswith("chore: 版本号"))][0].body // ""' > body.txt || : > body.txt
+          grep -E '^[[:space:]]*[-*] ' body.txt | tr -d '\r' \
+            | sed -E 's/^[[:space:]]*[-*] +//; s/[[:space:]]*(\(|（)#[0-9]+(\)|）)[[:space:]]*$//' > notes.txt || : > notes.txt
+          if [ -s notes.txt ]; then sed 's/^/- /' notes.txt > notes.md; fi
+          echo "--- notes:"; cat notes.txt
+
       - name: Create or update release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           ls -l dist
+          if [ -s notes.md ]; then notes=(--notes-file notes.md); else notes=(--generate-notes); fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/*.jar --clobber
           else
             gh release create "$TAG" dist/*.jar \
               --title "$TAG" \
               --verify-tag \
-              --generate-notes
+              "${notes[@]}"
           fi
 
       # latest.json on the update-info branch is what the in-game update check reads. It is fetched
@@ -125,8 +143,14 @@ jobs:
             assets=$(echo "$assets" | jq -c --arg mc "$mc" --arg n "$name" --arg s "$sha" '. + {($mc): {name: $n, sha256: $s}}')
           done
           mkdir info
-          jq -n --arg v "${TAG#v}" --arg t "$TAG" --arg p "https://github.com/$REPO/releases/tag/$TAG" --argjson a "$assets" \
-            '{version: $v, tag: $t, page: $p, assets: $a}' > info/latest.json
+          if [ -s notes.txt ]; then
+            notes=$(jq -R -s -c 'split("\n") | map(select(length>0))' notes.txt)
+          else
+            notes='[]'
+          fi
+          jq -n --arg v "${TAG#v}" --arg t "$TAG" --arg p "https://github.com/$REPO/releases/tag/$TAG" \
+            --argjson a "$assets" --argjson n "$notes" \
+            '{version: $v, tag: $t, page: $p, notes: $n, assets: $a}' > info/latest.json
           cat info/latest.json
           cd info
           git init -q -b update-info
