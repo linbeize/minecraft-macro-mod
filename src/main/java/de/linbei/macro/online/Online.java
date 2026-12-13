@@ -204,10 +204,16 @@ public final class Online {
                             .then(ClientCommands.literal("off").executes(ctx -> { set(Option.PARTY_CMDS, false); return partyReply(PartyCommands.status(Minecraft.getInstance().getUser().getName())); }))
                             .then(ClientCommands.literal("ignore").then(ClientCommands.argument("player", StringArgumentType.word())
                                     .executes(ctx -> partyReply(PartyCommands.toggleIgnore(StringArgumentType.getString(ctx, "player")))))))
-                    .then(ClientCommands.literal("update").executes(ctx -> {
-                        de.linbei.macro.UpdateChecker.checkNow();
-                        return 1;
-                    }))
+                    .then(ClientCommands.literal("update")
+                            .executes(ctx -> {
+                                de.linbei.macro.UpdateChecker.checkNow();
+                                return 1;
+                            })
+                            // The chat button runs this; downloads, verifies and schedules the swap.
+                            .then(ClientCommands.literal("install").executes(ctx -> {
+                                de.linbei.macro.UpdateInstaller.install();
+                                return 1;
+                            })))
                     .then(ClientCommands.literal("online").executes(ctx -> {
                         Minecraft mc = ctx.getSource().getClient();
                         mc.execute(() -> Compat.setScreen(mc, new OnlineScreen(null)));

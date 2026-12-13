@@ -277,5 +277,20 @@
   "macro_mod.online.party_dungeon.tooltip": "队友在队伍聊天发 !f1-!f7、!m1-!m7（!e 是入口）时，你是队长就自动 /joininstance 带队进对应的地牢楼层。你已经在地牢里时不会执行。队伍里有不熟的人时建议关闭",
 
   "macro_mod.update.mirror": "加速下载%s",
-  "macro_mod.update.mirror_note": "第三方加速代理（国内访问 GitHub 慢时用），下载后可核对 SHA-256"
+  "macro_mod.update.mirror_note": "第三方加速代理（国内访问 GitHub 慢时用），下载后可核对 SHA-256",
+
+  "macro_mod.update.notes": "更新内容：",
+  "macro_mod.update.auto": "自动更新",
+  "macro_mod.update.auto.hover": "下载新版本，核对 SHA-256（两个独立来源给出的校验值一致才可用），然后在你关闭游戏时自动替换旧版本。下次启动就是新版本",
+  "macro_mod.update.auto_unavailable": "自动更新不可用：没能用两个独立来源核对文件的校验值。请用上面的下载链接手动更新",
+  "macro_mod.update.install.no_update": "没有可更新的新版本（先用 /mmacro update 检查）",
+  "macro_mod.update.install.not_installable": "当前不是从 jar 文件运行的（开发环境等），无法自动更新",
+  "macro_mod.update.install.bad_name": "下载文件名不合法，已取消",
+  "macro_mod.update.install.busy": "正在下载中，请稍等",
+  "macro_mod.update.install.downloading": "正在下载并校验 %s …",
+  "macro_mod.update.install.done": "已下载并通过 SHA-256 校验。关闭游戏后会自动把旧版本换成 %s，下次启动就是新版本",
+  "macro_mod.update.install.failed": "自动更新失败：%s",
+  "macro_mod.update.install.stage_failed": "写入新版本失败。请手动更新：关闭游戏后，把 mods 文件夹里的 %s 重命名为 %s，再删除旧版本的 jar",
+  "macro_mod.update.leftover": "上次下载的更新还没有替换成功。关闭游戏后，把 mods 文件夹里的 %s 重命名为 %s，并删除旧版本的 jar",
+  "macro_mod.update.open_folder": "打开 mods 文件夹"
 }
