@@ -2,11 +2,13 @@
   "schemaVersion": 1,
   "id": "client_utilities",
   "version": "${version}",
-  "name": "Client Utilities",
-  "description": "Scriptable client-side macros (keys, mouse, delays, loops) with an in-game editor.",
+  "name": "Linbei Mod",
+  "description": "Client-side utilities: scriptable macros, Hypixel SkyBlock helpers (mining events, Mineshaft sharing, party commands), sprint/sneak display, chat tools and a built-in updater.",
   "authors": ["linbei"],
   "contact": {
-    "sources": "https://github.com/linbeize/minecraft-macro-mod"
+    "homepage": "https://github.com/linbeize/minecraft-macro-mod",
+    "sources": "https://github.com/linbeize/minecraft-macro-mod",
+    "issues": "https://github.com/linbeize/minecraft-macro-mod/issues"
   },
   "environment": "client",
   "entrypoints": {

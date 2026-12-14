@@ -1,8 +1,50 @@
-# Client Utilities (Fabric 26.2 / 26.3)
+# Linbei Mod
 
-一个用于 Minecraft Fabric **26.2 / 26.3** 的客户端宏模组：脚本循环、游戏内编辑器、热键控制与状态 HUD。
+一个 Minecraft **Fabric 客户端模组**（支持 **26.2 / 26.3**），主要给 Hypixel SkyBlock 玩家用：脚本宏、矿洞事件显示、冰洞分享和尸体标记、队伍聊天指令、疾跑状态显示、聊天工具，以及**自带的检查更新和一键自动更新**。
 
-> ⚠️ 很多服务器禁止使用自动化宏，使用前请确认服务器规则。
+所有功能都在客户端运行，大多数可以单独开关，并且在设置界面里拖动就能摆放位置。
+
+> ⚠️ 很多服务器禁止使用自动化宏或自动执行命令，使用前请确认服务器规则，风险自负。本项目与 Mojang、Microsoft、Hypixel 无关。
+
+## 功能一览
+
+| 功能 | 做什么 | 默认 | 在哪里设置 |
+| --- | --- | --- | --- |
+| **脚本宏** | 用简单脚本循环按键、点击和延时；游戏内编辑器有实时语法检查；热键开始 / 暂停 / 停止；视角锁定 | 可用 | `F6` 或 `/mmacro gui` |
+| **矿洞事件显示** | 在屏幕上显示矮人矿山 / 水晶洞窟当前和即将开始的事件（如双倍粉末）、剩余时间、大厅数；在地牢里自动隐藏 | 关 | `/mmacro chevents` |
+| **冰洞（Mineshaft）助手** | 实时聊天（XSDChat，可与 Skydiao 用户互通）；冰洞分享：点一下请求加入、房主一键邀请；尸体和 Littlefoot 隔墙标记（26.3） | 关 | `/mmacro online` |
+| **队伍聊天指令** | 队友在队伍聊天发 `!warp` `!allinv` `!pt` `!f7` `!ping` `!tps` 等，你的客户端自动执行 | 开 | `/mmacro pc` |
+| **疾跑 / 潜行状态显示** | 屏幕上显示疾跑、潜行、游泳状态（按住还是切换），可选“纸娃娃”小人 | 关 | `/mmacro sprint` |
+| **聊天工具** | 右键复制整条消息；聊天记录从 100 条扩到 50000 条 | 开 | `/mmacro online` |
+| **检查更新 / 自动更新** | 启动时检查新版本并列出更新内容；国内访问 GitHub 慢时自动走加速来源；点一下按钮，关游戏后自动换成新版本 | 开 | `/mmacro update` |
+
+## 截图
+
+![矿洞事件显示](docs/images/mining-events.png)
+
+**矿洞事件显示**：区域、事件名、剩余时间和大厅数，位置可以在设置界面里拖动。
+
+> 其余功能的截图会陆续补充。
+
+## 安装
+
+1. 安装 [Fabric Loader](https://fabricmc.net/use/installer/) 和 [Fabric API](https://modrinth.com/mod/fabric-api)（对应你的 Minecraft 版本）
+2. 到 [Releases](https://github.com/linbeize/minecraft-macro-mod/releases/latest) 下载**对应 Minecraft 版本**的 jar（`+mc26.2` 或 `+mc26.3`），放进 `.minecraft/mods`
+3. 进游戏，按 **F6** 打开宏管理器；Skyblock 相关功能在底栏“Skyblock”按钮或 `/mmacro online` 里
+
+升级时先把 `mods` 里旧的 jar 删掉再放新的；装上带自动更新的版本之后，以后点聊天里的 **[自动更新]** 就行。
+
+## 快速上手
+
+- **写一个宏**：`F6` → 新建 → 写几行脚本（见下面的“脚本语法”）→ `F8` 开始 / 暂停，`F9` 停止
+- **看矿洞事件**：`/mmacro chevents on`，再用 `/mmacro chevents` 把它拖到喜欢的位置
+- **用冰洞分享 / 实时聊天**：`/mmacro online` 打开设置，先开“实时聊天”
+- **队伍指令**：默认就开着，你当队长时，队友发 `!warp` 就会带队 warp
+- **所有命令**：见页面最下面的“命令速查”
+
+---
+
+> 下面是各个功能的详细说明。
 
 ## 脚本语法
 
@@ -143,10 +185,28 @@
 - 聊天里除了 `[下载 jar]`（GitHub）还有 `[加速下载1]` `[加速下载2]`（经代理下载同一个文件）。鼠标悬停能看到链接和这个 jar 的 **SHA-256**，下载后可以核对：`certutil -hashfile 文件名.jar SHA256`
 - 加速代理是第三方服务，不保证长期可用。可以在 `config/macro_mod/settings.properties` 里用 `updateMirrors=https://代理A/ https://代理B/`（空格分隔，最多 4 个，必须是 https）换成自己信得过的
 
+## 命令速查
+
+| 命令 | 作用 |
+| --- | --- |
+| `/mmacro gui` | 打开宏管理器 |
+| `/mmacro start` `pause` `stop` `status` `list` `where` | 控制和查看宏 |
+| `/mmacro load <名称>` `save <名称>` `set <命令; 命令; …>` | 加载 / 保存 / 直接设置脚本 |
+| `/mmacro repeat` `aimlock` `hud` `on\|off` | 循环执行 / 视角锁定 / 宏状态显示 |
+| `/mmacro chevents [on\|off]` | 矿洞事件显示：无参数打开设置界面 |
+| `/mmacro sprint [on\|off]` | 疾跑 / 潜行状态显示：无参数打开设置界面 |
+| `/mmacro online` | 打开 Skyblock / 聊天设置界面 |
+| `/mmacro irc on\|off` `block <玩家>` | 实时聊天开关、屏蔽 / 取消屏蔽 |
+| `/xsdc [消息]` | 发一条实时聊天；不带参数进入 / 退出聊天频道 |
+| `/mmacro pc [on\|off]` `ignore <玩家>` | 队伍聊天指令：状态、开关、屏蔽某人 |
+| `/mmacro shaft join\|accept\|invite\|broadcast\|debug` | 冰洞分享相关（一般点聊天里的按钮即可） |
+| `/mmacro update [install]` | 检查更新 / 一键自动更新 |
+
 ## 文件
 
 - 脚本：`config/macro_mod/scripts/<名称>.txt`
 - 设置：`config/macro_mod/settings.properties`（热键保存在原版 `options.txt`）
+- 自动更新用的小脚本：`config/macro_mod/update/`
 
 ## 支持的版本
 
@@ -155,7 +215,7 @@
 | 26.2 | `client-utilities-<版本>+mc26.2.jar` | ≥ 0.18.4 | 需要 |
 | 26.3 | `client-utilities-<版本>+mc26.3.jar` | ≥ 0.19.3 | 需要 |
 
-每个 Minecraft 版本对应各自的 jar，不能混用（26.3 的输入系统换成了 SDL3，按键码与之前不同）。
+每个 Minecraft 版本对应各自的 jar，不能混用（26.3 的输入系统换成了 SDL3，按键码与之前不同）。26.1 及更早的版本已不再支持。
 
 ## 构建
 
@@ -166,3 +226,16 @@
 ```
 
 产物在 `build/libs/`。共享代码在 `src/main`，各版本差异集中在 `src/compat/mc26_x/.../Compat.java`。
+
+## 致谢与许可
+
+- **[Skydiao](https://github.com/SuperShadiao/skydiao)**（MIT，Super_Shadiao）：XSDChat 聊天协议、冰洞分享、隔墙方框的渲染写法，都是从它移植 / 改写的。实时聊天连接的是它作者运营的 XSDChat 服务器
+- **[SkyHanni](https://github.com/hannibal002/SkyHanni)**（LGPL-2.1）：队伍聊天指令的行为参考，按行为自己实现，没有复制代码
+- **[Toggle Sprint Display](https://modrinth.com/mod/toggle-sprint-display)**（Aeltumn，LGPL-3.0）：疾跑 / 潜行状态显示的行为参考，同样是自己实现
+- **[api.soopy.dev](https://api.soopy.dev/skyblock/chevents/get)**：矿洞事件的数据来源
+
+第三方的许可文本和详细说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。本项目自己的代码暂时没有指定开源许可证。
+
+## 反馈
+
+问题和建议请到 [Issues](https://github.com/linbeize/minecraft-macro-mod/issues) 提。
