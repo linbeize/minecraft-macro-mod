@@ -427,6 +427,6 @@ public final class UpdateChecker {
     }
 
     static void print(Minecraft mc, Component msg) {
-        mc.player.sendSystemMessage(Component.literal("[Client Utilities] ").withStyle(ChatFormatting.GOLD).append(msg));
+        mc.player.sendSystemMessage(Component.literal("[Linbei Mod] ").withStyle(ChatFormatting.GOLD).append(msg));
     }
 }

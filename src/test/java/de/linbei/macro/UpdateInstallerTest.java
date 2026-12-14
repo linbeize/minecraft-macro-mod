@@ -14,6 +14,9 @@ class UpdateInstallerTest {
     @Test
     void onlyPlainModJarNamesAreAccepted() {
         assertEquals("client-utilities-0.3.12+mc26.3.jar", UpdateInstaller.safeJarName("client-utilities-0.3.12+mc26.3.jar"));
+        assertEquals("linbei-mod-0.4.0+mc26.3.jar", UpdateInstaller.safeJarName("linbei-mod-0.4.0+mc26.3.jar"));
+        assertNull(UpdateInstaller.safeJarName("linbei-mod-1.jar.exe"));
+        assertNull(UpdateInstaller.safeJarName("other-mod-0.4.0+mc26.3.jar"));
         assertNull(UpdateInstaller.safeJarName("../client-utilities-0.3.12+mc26.3.jar"));
         assertNull(UpdateInstaller.safeJarName("..\\evil.jar"));
         assertNull(UpdateInstaller.safeJarName("mods/client-utilities-1.jar"));

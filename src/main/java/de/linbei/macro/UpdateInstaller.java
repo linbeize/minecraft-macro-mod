@@ -35,8 +35,10 @@ import java.util.stream.Stream;
  * {@link UpdateSwap}). Only ever started by the player (the chat button or /mmacro update install).
  */
 public final class UpdateInstaller {
-    private static final Pattern JAR_NAME = Pattern.compile("^client-utilities-[0-9A-Za-z._+-]+\\.jar$");
-    private static final Pattern PART_VERSION = Pattern.compile("^client-utilities-([0-9][0-9A-Za-z.]*)\\+mc[0-9.]+\\.jar\\.part$");
+    // The jar prefix is "client-utilities" today; "linbei-mod" is accepted too so the file can be
+    // renamed in a later release without breaking auto update from the versions that ship this.
+    private static final Pattern JAR_NAME = Pattern.compile("^(?:client-utilities|linbei-mod)-[0-9A-Za-z._+-]+\\.jar$");
+    private static final Pattern PART_VERSION = Pattern.compile("^(?:client-utilities|linbei-mod)-([0-9][0-9A-Za-z.]*)\\+mc[0-9.]+\\.jar\\.part$");
     private static final int MAX_BYTES = 8 * 1024 * 1024;
     private static final long DOWNLOAD_SECONDS = 60;
 
