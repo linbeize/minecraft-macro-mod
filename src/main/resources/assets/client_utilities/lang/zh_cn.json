@@ -292,5 +292,10 @@
   "macro_mod.update.install.failed": "自动更新失败：%s",
   "macro_mod.update.install.stage_failed": "写入新版本失败。请手动更新：关闭游戏后，把 mods 文件夹里的 %s 重命名为 %s，再删除旧版本的 jar",
   "macro_mod.update.leftover": "上次下载的更新还没有替换成功。关闭游戏后，把 mods 文件夹里的 %s 重命名为 %s，并删除旧版本的 jar",
-  "macro_mod.update.open_folder": "打开 mods 文件夹"
+  "macro_mod.update.open_folder": "打开 mods 文件夹",
+
+  "macro_mod.pc.verifying": "[队伍指令] %s 请求执行，正在用 /p list 确认你是不是队长…",
+  "macro_mod.pc.not_leader": "[队伍指令] 你不是队长，已忽略 %s 的指令",
+  "macro_mod.pc.no_party": "[队伍指令] 你不在队伍里，已忽略 %s 的指令",
+  "macro_mod.pc.verify_timeout": "[队伍指令] 没能确认队长，已忽略 %s 的指令"
 }

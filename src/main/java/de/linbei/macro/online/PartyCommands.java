@@ -79,10 +79,29 @@ public final class PartyCommands {
                     + "|The party was disbanded because .*|You are not currently in a party\\.)$");
     private static final Pattern NOT_LEADER = Pattern.compile("^You are not (?:this party's|the party) leader!?$");
 
+    private static final Pattern NOT_IN_PARTY = Pattern.compile("^You are not currently in a party\\.$");
+    /** The lines /p list prints (dashes, "Party Members (3)", "Party Leader: ...", moderators, members). */
+    private static final Pattern LIST_LINE = Pattern.compile("^(?:-{10,}|Party (?:Members|Leader|Moderators)\\b.*)$");
+
     /** Party leader's name; null = unknown / no party. */
     private static String leader;
+    /**
+     * The leader is known from an explicit message (/p list, "You have joined X's party!", a
+     * leader transfer), not guessed. Commands that must never run for a non-leader need this.
+     */
+    private static boolean leaderConfirmed;
     /** We know we're in a party led by someone else, but not who (from a "not leader" reply). */
     private static boolean knownNotLeader;
+
+    // ---- verifying leadership with /p list before a dungeon command
+    private static final long VERIFY_TIMEOUT_MS = 4_000;
+
+    /** A command waiting for the answer to /p list. */
+    private record Pending(String sender, Spec spec, String message, long deadline) {}
+
+    private static Pending pending;
+    /** While set, the /p list reply is hidden from chat (we asked for it, not you). */
+    private static long hideUntil;
 
     private static final long[] lastRun = new long[Action.values().length];
 
@@ -154,6 +173,7 @@ public final class PartyCommands {
     /** Every incoming chat line (formatting stripped). */
     static void onChat(String text, String me) {
         trackLeader(text, me);
+        resolvePending(text, me);
         if (!MacroModClient.settings().partyCommands) return;
         PartyMessage dm = parseDirectMessage(text);
         if (dm != null) {
@@ -187,27 +207,88 @@ public final class PartyCommands {
     static void trackLeader(String text, String me) {
         Matcher m;
         if ((m = JOINED_THEIRS.matcher(text)).matches()) {
-            setLeader(plainName(m.group(1)));
+            setLeader(plainName(m.group(1)), true);
         } else if ((m = LEADER_LINE.matcher(text)).matches()) {
-            setLeader(plainName(m.group(1)));
+            setLeader(plainName(m.group(1)), true);
         } else if ((m = TRANSFERRED.matcher(text)).find()) {
-            setLeader(plainName(m.group(1)));
+            setLeader(plainName(m.group(1)), true);
         } else if (PARTY_GONE.matcher(text).matches()) {
-            leader = null;
-            knownNotLeader = false;
+            resetLeader();
         } else if (leader == null && !knownNotLeader
                 && (SOMEONE_JOINED.matcher(text).matches() || FINDER_JOINED.matcher(text).find())) {
-            // People joining a party we didn't join ourselves: it's ours.
-            setLeader(me);
+            // Someone joined a party we have no information about. That message also goes to every
+            // member, so this is only a guess that it's ours: fine for harmless commands, never
+            // enough for the ones that need a confirmed leader.
+            setLeader(me, false);
         } else if (NOT_LEADER.matcher(text).matches()) {
             if (me.equalsIgnoreCase(String.valueOf(leader))) leader = null;
+            leaderConfirmed = false;
             knownNotLeader = true;
         }
     }
 
-    private static void setLeader(String name) {
+    private static void setLeader(String name, boolean confirmed) {
         leader = name;
+        leaderConfirmed = confirmed;
         knownNotLeader = false;
+    }
+
+    private static void resetLeader() {
+        leader = null;
+        leaderConfirmed = false;
+        knownNotLeader = false;
+    }
+
+    static boolean leaderConfirmed() {
+        return leaderConfirmed;
+    }
+
+    // ================================================================== verifying leadership
+
+    enum Verdict { RUN, VERIFY, IGNORE }
+
+    /** What a dungeon command does: only a confirmed leader runs it; unknown means ask /p list. */
+    static Verdict dungeonVerdict(boolean confirmed, boolean amLeader) {
+        if (!confirmed) return Verdict.VERIFY;
+        return amLeader ? Verdict.RUN : Verdict.IGNORE;
+    }
+
+    static boolean isListLine(String text) {
+        return LIST_LINE.matcher(text).matches();
+    }
+
+    /** True for the lines of the /p list reply we asked for (they are hidden from chat). */
+    static boolean shouldHide(String text) {
+        return System.currentTimeMillis() < hideUntil && (text.isBlank() || isListLine(text));
+    }
+
+    private static void startVerification(String sender, Spec spec, String message) {
+        long now = System.currentTimeMillis();
+        if (pending != null && now < pending.deadline()) return; // already checking
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        pending = new Pending(sender, spec, message, now + VERIFY_TIMEOUT_MS);
+        hideUntil = pending.deadline();
+        print(Component.translatable("macro_mod.pc.verifying", sender).withStyle(ChatFormatting.GRAY));
+        mc.player.connection.sendCommand("p list");
+    }
+
+    private static void finishPending() {
+        pending = null;
+        hideUntil = System.currentTimeMillis() + 500; // the rest of the list arrives right after the leader line
+    }
+
+    /** Called for every chat line: the /p list answer (or any leader message) settles a waiting command. */
+    private static void resolvePending(String text, String me) {
+        Pending p = pending;
+        if (p == null) return;
+        if (NOT_IN_PARTY.matcher(text).matches()) {
+            finishPending();
+            print(Component.translatable("macro_mod.pc.no_party", p.sender()).withStyle(ChatFormatting.GRAY));
+        } else if (leaderConfirmed) {
+            finishPending();
+            handle(p.sender(), p.spec(), me, p.message()); // now sees a confirmed leader: runs or is refused
+        }
     }
 
     static boolean amLeader(String me) {
@@ -231,7 +312,20 @@ public final class PartyCommands {
         if (spec.action() == Action.TRANSFER && !s.partyTransfer) return;
         // Not while you are already inside a dungeon run.
         if (spec.action() == Action.DUNGEON && (!s.partyDungeon || HypixelLocation.inDungeon())) return;
-        if (spec.leaderOnly() && !mayLead(me)) return;
+        if (spec.action() == Action.DUNGEON) {
+            // Strict: only a leader we have explicit proof of runs this; otherwise ask /p list first.
+            switch (dungeonVerdict(leaderConfirmed, amLeader(me))) {
+                case VERIFY -> {
+                    startVerification(sender, spec, message);
+                    return;
+                }
+                case IGNORE -> {
+                    print(Component.translatable("macro_mod.pc.not_leader", sender).withStyle(ChatFormatting.GRAY));
+                    return;
+                }
+                case RUN -> { }
+            }
+        } else if (spec.leaderOnly() && !mayLead(me)) return;
         long now = System.currentTimeMillis();
         if (now - lastRun[spec.action().ordinal()] < spec.cooldownMs()) return;
         lastRun[spec.action().ordinal()] = now;
@@ -268,11 +362,16 @@ public final class PartyCommands {
     static void tick(Minecraft mc) {
         if (mc.level == null) {
             tpsSamples.clear();
-            leader = null;
-            knownNotLeader = false;
+            resetLeader();
+            pending = null;
             return;
         }
         long now = System.currentTimeMillis();
+        if (pending != null && now >= pending.deadline()) {
+            Pending p = pending;
+            pending = null;
+            print(Component.translatable("macro_mod.pc.verify_timeout", p.sender()).withStyle(ChatFormatting.GRAY));
+        }
         if (now - lastSampleAt < 1_000) return;
         lastSampleAt = now;
         tpsSamples.addLast(new long[]{now, mc.level.getGameTime()});

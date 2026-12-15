@@ -32,8 +32,9 @@ public final class Online {
             String text = XsdChat.clean(message.getString());
             if (HypixelLocation.onChat(text)) return false;
             if (settings().ircEnabled) MineshaftShare.onChat(text);
+            boolean hide = PartyCommands.shouldHide(text); // the /p list reply we asked for
             if (Minecraft.getInstance().player != null) PartyCommands.onChat(text, Minecraft.getInstance().getUser().getName());
-            return true;
+            return !hide;
         });
         // Channel mode: divert plain chat to XSDChat. Never let it fall through to the server
         // (public chat) when XSDChat is down; the player meant to talk in XSDChat.
