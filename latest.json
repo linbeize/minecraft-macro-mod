@@ -1,0 +1,16 @@
+{
+  "version": "0.3.13",
+  "tag": "v0.3.13",
+  "page": "https://github.com/linbeize/minecraft-macro-mod/releases/tag/v0.3.13",
+  "notes": [],
+  "assets": {
+    "26.2": {
+      "name": "client-utilities-0.3.13+mc26.2.jar",
+      "sha256": "c071068eecd0fe023d5119a32725a3b54d38bf6ec05e495808afaff06928ec0b"
+    },
+    "26.3": {
+      "name": "client-utilities-0.3.13+mc26.3.jar",
+      "sha256": "15eb18151f4cf069fe73fedfc9be36764160d5047132945e4080d6cc21eb90c5"
+    }
+  }
+}
