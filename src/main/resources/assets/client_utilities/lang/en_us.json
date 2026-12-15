@@ -292,5 +292,10 @@
   "macro_mod.update.install.failed": "Auto update failed: %s",
   "macro_mod.update.install.stage_failed": "Couldn't write the new version. Update manually: after closing the game, rename %s in the mods folder to %s and delete the old jar",
   "macro_mod.update.leftover": "The update downloaded last time was not swapped in. After closing the game, rename %s in the mods folder to %s and delete the old jar",
-  "macro_mod.update.open_folder": "Open mods folder"
+  "macro_mod.update.open_folder": "Open mods folder",
+
+  "macro_mod.pc.verifying": "[Party] %s asked for a command, checking with /p list that you are the leader...",
+  "macro_mod.pc.not_leader": "[Party] You are not the leader, ignoring the command from %s",
+  "macro_mod.pc.no_party": "[Party] You are not in a party, ignoring the command from %s",
+  "macro_mod.pc.verify_timeout": "[Party] Could not confirm the leader, ignoring the command from %s"
 }

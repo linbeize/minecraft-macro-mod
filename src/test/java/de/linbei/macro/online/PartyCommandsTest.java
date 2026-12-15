@@ -38,6 +38,41 @@ class PartyCommandsTest {
     }
 
     @Test
+    void leaderIsOnlyConfirmedByExplicitMessages() {
+        // Inferred from a join message: we may lead, but it is not proof.
+        PartyCommands.trackLeader("[VIP] Alex joined the party.", ME);
+        assertTrue(PartyCommands.amLeader(ME));
+        assertFalse(PartyCommands.leaderConfirmed());
+        // /p list says so: now it is.
+        PartyCommands.trackLeader("Party Leader: [MVP++] " + ME + " ●", ME);
+        assertTrue(PartyCommands.leaderConfirmed());
+        PartyCommands.trackLeader("You left the party.", ME);
+        assertFalse(PartyCommands.leaderConfirmed());
+        PartyCommands.trackLeader("You have joined [MVP+] Steve's party!", ME);
+        assertTrue(PartyCommands.leaderConfirmed());
+        PartyCommands.trackLeader("You are not this party's leader!", ME);
+        assertFalse(PartyCommands.leaderConfirmed());
+    }
+
+    @Test
+    void dungeonVerdictTable() {
+        assertEquals(PartyCommands.Verdict.VERIFY, PartyCommands.dungeonVerdict(false, true));
+        assertEquals(PartyCommands.Verdict.VERIFY, PartyCommands.dungeonVerdict(false, false));
+        assertEquals(PartyCommands.Verdict.RUN, PartyCommands.dungeonVerdict(true, true));
+        assertEquals(PartyCommands.Verdict.IGNORE, PartyCommands.dungeonVerdict(true, false));
+    }
+
+    @Test
+    void recognisesPartyListLines() {
+        assertTrue(PartyCommands.isListLine("-----------------------------------------------------"));
+        assertTrue(PartyCommands.isListLine("Party Members (3)"));
+        assertTrue(PartyCommands.isListLine("Party Leader: [MVP+] Steve ●"));
+        assertTrue(PartyCommands.isListLine("Party Moderators: Alex ●"));
+        assertFalse(PartyCommands.isListLine("Steve: Party Members (3)"));
+        assertFalse(PartyCommands.isListLine("[Party] Steve: !f7"));
+    }
+
+    @Test
     void tracksPartyLeader() {
         PartyCommands.trackLeader("You have joined [MVP+] Steve's party!", ME);
         assertFalse(PartyCommands.amLeader(ME));
