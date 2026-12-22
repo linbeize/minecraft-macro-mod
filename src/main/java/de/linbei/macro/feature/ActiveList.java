@@ -47,7 +47,7 @@ public final class ActiveList {
     public static int[] drawPreview(GuiGraphicsExtractor g, Minecraft mc) {
         List<Row> rows = rows(mc);
         if (rows.isEmpty()) {
-            rows = List.of(new Row(Component.translatable(Feature.AUTO_TIP.titleKey()), Component.literal("9m 41s"), Draw.ACCENT),
+            rows = List.of(new Row(Component.translatable(Feature.PICKOBULUS.titleKey()), Component.literal("41s"), Draw.ACCENT),
                     new Row(Component.translatable("macro_mod.list.day"), Component.literal("128"), Draw.ACCENT));
         }
         return draw(g, mc, rows);

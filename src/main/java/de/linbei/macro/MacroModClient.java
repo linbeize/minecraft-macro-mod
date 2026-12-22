@@ -303,10 +303,6 @@ public class MacroModClient implements ClientModInitializer {
                         LifeSavers.reset();
                         return reply(ctx, Component.translatable("macro_mod.msg.timer_reset"));
                     })))
-                    .then(ClientCommands.literal("autotip").then(simple("reset", ctx -> {
-                        Features.resetAutoTip();
-                        return reply(ctx, Component.translatable("macro_mod.msg.autotip_reset"));
-                    })))
                     .then(simple("start", ctx -> reply(ctx, ENGINE.isRunning()
                             ? Component.translatable("macro_mod.msg.already_running") : toggleRun())))
                     .then(simple("pause", ctx -> reply(ctx, ENGINE.isStopped()

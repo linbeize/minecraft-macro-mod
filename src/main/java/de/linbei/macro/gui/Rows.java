@@ -25,7 +25,6 @@ final class Rows {
         /** May be null. */
         final Component desc;
         int indent;
-        boolean risky;
         /** Greyed out (and not clickable) while this is false; {@code needs} says what is missing. */
         BooleanSupplier enabled = () -> true;
         Component needs;
@@ -244,7 +243,6 @@ final class Rows {
     static Toggle feature(Feature f) {
         Toggle t = new Toggle(Component.translatable(f.titleKey()), Component.translatable(f.descKey()), f::raw, f::set);
         t.keywords = f.id();
-        t.risky = f.risky;
         if (f.parent != null) t.under(f.parent::on, Component.translatable(f.parent.titleKey()));
         return t;
     }
