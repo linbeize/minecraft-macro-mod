@@ -8,7 +8,10 @@
     "ChatHistoryMixin",
     "ChatScreenCopyMixin",
     "PongMixin",
-    "EntityTurnMixin"
+    "EntityTurnMixin",
+    "OwnNameMixin",
+    "ServerPackManagerMixin",
+    "DownloadedPackSourceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

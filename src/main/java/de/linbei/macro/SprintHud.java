@@ -229,6 +229,7 @@ public final class SprintHud {
         EntityRenderState state = mc.getEntityRenderDispatcher().getRenderer(player).createRenderState(player, 1.0f);
         state.shadowPieces.clear();
         state.outlineColor = 0;
+        state.nameTag = null; // no room for "show own name" here
         float height = 1.8f;
         if (state instanceof LivingEntityRenderState living) {
             living.bodyRot = 180.0f; // facing the viewer

@@ -3,6 +3,7 @@ build/
 *.iml
 .idea/
 out/
+logs/
 
 # OS
 .DS_Store

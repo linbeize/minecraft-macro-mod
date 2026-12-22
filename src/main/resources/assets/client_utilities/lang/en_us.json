@@ -297,5 +297,10 @@
   "macro_mod.pc.verifying": "[Party] %s asked for a command, checking with /p list that you are the leader...",
   "macro_mod.pc.not_leader": "[Party] You are not the leader, ignoring the command from %s",
   "macro_mod.pc.no_party": "[Party] You are not in a party, ignoring the command from %s",
-  "macro_mod.pc.verify_timeout": "[Party] Could not confirm the leader, ignoring the command from %s"
+  "macro_mod.pc.verify_timeout": "[Party] Could not confirm the leader, ignoring the command from %s",
+
+  "macro_mod.online.own_name": "Show own name: %s",
+  "macro_mod.online.own_name.tooltip": "Show your own name tag in third person and in the inventory",
+  "macro_mod.online.pack_cache": "Keep server resource packs: %s",
+  "macro_mod.online.pack_cache.tooltip": "Keep server resource packs loaded after you leave, so rejoining the same server doesn't load them again. The last server's packs are also loaded together with the game. Removed automatically on other servers. Does nothing while ResourcePackCached is installed"
 }

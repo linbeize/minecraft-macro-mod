@@ -66,6 +66,7 @@ public class MacroModClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         settings = MacroSettings.load();
+        PackCache.init(); // first: has to be ready before the initial resource load
 
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "macro"));
         // Mapping names are unchanged from earlier versions so saved bindings in options.txt survive.
