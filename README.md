@@ -34,7 +34,7 @@
 2. 到 [Releases](https://github.com/linbeize/minecraft-macro-mod/releases/latest) 下载**对应 Minecraft 版本**的 jar（`+mc26.2` 或 `+mc26.3`），放进 `.minecraft/mods`
 3. 进游戏，按 **F6** 打开宏管理器；Skyblock 相关功能在底栏“Skyblock”按钮或 `/mmacro online` 里
 
-升级时先把 `mods` 里旧的 jar 删掉再放新的；装上带自动更新的版本之后，以后点聊天里的 **[自动更新]** 就行。
+升级时先把 `mods` 里旧的 jar（0.3.15 及更早叫 `client-utilities-…`）删掉再放新的；装上带自动更新的版本之后，以后点聊天里的 **[自动更新]** 就行。
 
 ## 快速上手
 
@@ -214,8 +214,8 @@
 
 | Minecraft | 下载的 jar | Fabric Loader | Fabric API |
 | --- | --- | --- | --- |
-| 26.2 | `client-utilities-<版本>+mc26.2.jar` | ≥ 0.18.4 | 需要 |
-| 26.3 | `client-utilities-<版本>+mc26.3.jar` | ≥ 0.19.3 | 需要 |
+| 26.2 | `linbei-mod-<版本>+mc26.2.jar` | ≥ 0.18.4 | 需要 |
+| 26.3 | `linbei-mod-<版本>+mc26.3.jar` | ≥ 0.19.3 | 需要 |
 
 每个 Minecraft 版本对应各自的 jar，不能混用（26.3 的输入系统换成了 SDL3，按键码与之前不同）。26.1 及更早的版本已不再支持。
 
