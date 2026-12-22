@@ -27,13 +27,8 @@ public enum Feature {
     DAY_VIEWER(false, ACTIVE_LIST),
     // ---- Hypixel helpers
     SPEED_DIAL(true),
-    AUTO_TIP(false, null, true),
-    GHOST_PICKAXE(false, null, true),
-    ZERO_PING_BREAKER(false, null, true),
     // ---- controls and picture
-    FORCE_TOGGLE_USE(false, null, true),
     GOON_BLOCKER(false),
-    NO_SHORTBOW_PULL(true),
     SPECTATOR_FOG(true),
     NO_SUFFOCATION(true),
     NO_COMMAND_CONFIRM(false),
@@ -52,21 +47,14 @@ public enum Feature {
     public final boolean defaultOn;
     /** Only does something while this one is on too. */
     public final Feature parent;
-    /** Acts for the player or changes game rules: may break the rules of a server. */
-    public final boolean risky;
 
     Feature(boolean defaultOn) {
-        this(defaultOn, null, false);
+        this(defaultOn, null);
     }
 
     Feature(boolean defaultOn, Feature parent) {
-        this(defaultOn, parent, false);
-    }
-
-    Feature(boolean defaultOn, Feature parent, boolean risky) {
         this.defaultOn = defaultOn;
         this.parent = parent;
-        this.risky = risky;
     }
 
     public String id() {

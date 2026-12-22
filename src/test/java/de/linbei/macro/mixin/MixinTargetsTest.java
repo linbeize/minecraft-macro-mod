@@ -14,7 +14,6 @@ import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.MouseHandler;
-import net.minecraft.client.ToggleKeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
@@ -25,8 +24,6 @@ import net.minecraft.client.renderer.fog.environment.PowderedSnowFogEnvironment;
 import net.minecraft.network.protocol.common.ClientboundPingPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
@@ -93,11 +90,6 @@ class MixinTargetsTest {
 
     @Test
     void featureCallsExist() throws Exception {
-        assertCalls(ToggleKeyMapping.class, "setDown", "java/util/function/BooleanSupplier", "getAsBoolean");
-        assertCalls(ToggleKeyMapping.class, "release", "java/util/function/BooleanSupplier", "getAsBoolean");
-        assertCalls(ToggleKeyMapping.class, "shouldSetOnIngameFocus", "java/util/function/BooleanSupplier", "getAsBoolean");
-        assertCalls(Player.class, "getDestroySpeed", "net/minecraft/world/entity/player/Player", "hasEffect");
-        assertNotNull(Player.class.getMethod("getProjectile", ItemStack.class));
         assertCalls(LavaFogEnvironment.class, "setupFog", "net/minecraft/world/entity/Entity", "isSpectator");
         assertCalls(PowderedSnowFogEnvironment.class, "setupFog", "net/minecraft/world/entity/Entity", "isSpectator");
         assertCalls(GuiGraphicsExtractor.class, "tooltip",

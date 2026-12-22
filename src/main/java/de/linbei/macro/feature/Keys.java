@@ -6,7 +6,7 @@ import net.minecraft.client.KeyMapping;
 
 /** Key mappings of the features. Saved by vanilla in options.txt, like the macro hotkeys. */
 public final class Keys {
-    public static KeyMapping dayViewer, pickobulus, ghostPickaxe;
+    public static KeyMapping dayViewer, pickobulus;
     public static KeyMapping dialUp, dialDown, dialPageUp, dialPageDown, dialLeft, dialRight, dialStar;
     public static KeyMapping tooltipUp, tooltipDown, tooltipLeft, tooltipRight, tooltipReset;
 
@@ -19,7 +19,6 @@ public final class Keys {
         int none = InputConstants.UNKNOWN.getValue();
         dayViewer = key("day_viewer", none);
         pickobulus = key("pickobulus", none);
-        ghostPickaxe = key("ghost_pickaxe", none);
         dialUp = key("dial_up", InputConstants.KEY_UP);
         dialDown = key("dial_down", InputConstants.KEY_DOWN);
         dialPageUp = key("dial_page_up", InputConstants.KEY_PAGEUP);

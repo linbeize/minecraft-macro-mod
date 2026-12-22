@@ -35,7 +35,6 @@ import java.util.Map;
  * implementation written from the behaviour and contains none of its code or assets.
  */
 public final class Features {
-    private static final long TIP_EVERY_MS = 10 * 60_000, TIP_FIRST_MS = 15_000;
     private static final long TPS_AFTER_JOIN_MS = 8_000;
     private static final double LOW_TPS = 16;
     private static final int MAX_LOBBIES = 64;
@@ -46,8 +45,6 @@ public final class Features {
     private static final Map<String, Long> lobbies = new LinkedHashMap<>();
     private static ClientLevel lastLevel;
     private static long joinedAt;
-    private static long nextTipAt;
-    private static boolean wasOnHypixel;
     private static long lastCasting;
 
     private Features() {}
@@ -60,8 +57,6 @@ public final class Features {
         Notices.addSource(LifeSavers::notice);
         Notices.addSource(Features::tpsNotice);
         Notices.addSource(Pickobulus::notice);
-        Notices.addSource(now -> GhostPickaxe.active()
-                ? new Notices.Notice(Notices.Level.COMMON, Component.translatable(Feature.GHOST_PICKAXE.titleKey()), null, -1) : null);
 
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
             String text = XsdChat.clean(message.getString());
@@ -77,7 +72,7 @@ public final class Features {
 
     /** Features that need to know the SkyBlock area (read from the tab list, nothing is sent). */
     public static boolean needArea() {
-        return Feature.GHOST_PICKAXE.on() || Feature.ZERO_PING_BREAKER.on() || Feature.GOON_BLOCKER.on();
+        return Feature.GOON_BLOCKER.on();
     }
 
     // ================================================================== tick
@@ -96,32 +91,15 @@ public final class Features {
         }
         while (Keys.dayViewer.consumeClick()) flip(Feature.DAY_VIEWER);
         while (Keys.pickobulus.consumeClick()) flip(Feature.PICKOBULUS);
-        ToggleUse.tick(mc);
-        GhostPickaxe.tick(mc, Keys.ghostPickaxe);
         Pickobulus.tick(mc);
         SpeedDial.tick(mc);
         LifeSavers.tick(now);
-        tickAutoTip(mc, now);
     }
 
     private static void flip(Feature f) {
         f.set(!f.raw());
         Notices.post("flip", Notices.Level.COMMON, 1_500, Component.translatable(f.titleKey()),
                 Component.translatable(f.raw() ? "options.on" : "options.off"));
-    }
-
-    private static void tickAutoTip(Minecraft mc, long now) {
-        boolean hypixel = mc.player != null && Online.onHypixel();
-        if (hypixel && !wasOnHypixel) nextTipAt = Math.max(nextTipAt, now + TIP_FIRST_MS);
-        wasOnHypixel = hypixel;
-        if (!hypixel || !Feature.AUTO_TIP.on() || now < nextTipAt) return;
-        nextTipAt = now + TIP_EVERY_MS;
-        mc.player.connection.sendCommand("tipall");
-    }
-
-    /** Tip again soon (after the switch was turned on, or on request). */
-    public static void resetAutoTip() {
-        nextTipAt = System.currentTimeMillis() + 3_000;
     }
 
     // ================================================================== chat
@@ -248,18 +226,6 @@ public final class Features {
         if (Feature.DAY_VIEWER.on() && mc.level != null) {
             rows.add(new ActiveList.Row(Component.translatable("macro_mod.list.day"),
                     Component.literal(String.valueOf(mc.level.getOverworldClockTime() / 24000)), Draw.ACCENT));
-        }
-        if (Feature.AUTO_TIP.on() && Online.onHypixel()) {
-            rows.add(new ActiveList.Row(Component.translatable(Feature.AUTO_TIP.titleKey()),
-                    Component.literal(ChatRules.duration(nextTipAt - now)), Draw.ACCENT));
-        }
-        if (ToggleUse.forced()) {
-            boolean down = mc.options.keyUse.isDown();
-            rows.add(new ActiveList.Row(Component.translatable(Feature.FORCE_TOGGLE_USE.titleKey()),
-                    Component.literal(down ? "ON" : "OFF"), down ? Draw.GOOD : Draw.DIM));
-        }
-        if (GhostPickaxe.active()) {
-            rows.add(new ActiveList.Row(Component.translatable(Feature.GHOST_PICKAXE.titleKey()), Component.literal("ON"), Draw.GOOD));
         }
         Pickobulus.addRow(rows, now);
         LifeSavers.addRows(rows, now);

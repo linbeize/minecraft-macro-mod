@@ -12,7 +12,7 @@ import java.util.List;
 public final class SkyblockItems {
     private SkyblockItems() {}
 
-    /** SkyBlock item id such as "DUNGEONBREAKER"; empty for other items. */
+    /** SkyBlock item id such as "RAGNAROCK_AXE"; empty for other items. */
     public static String id(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return "";
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
@@ -24,9 +24,5 @@ public final class SkyblockItems {
         if (stack == null || stack.isEmpty()) return List.of();
         ItemLore lore = stack.get(DataComponents.LORE);
         return lore == null ? List.of() : lore.lines().stream().map(c -> XsdChat.clean(c.getString())).toList();
-    }
-
-    public static boolean loreContains(ItemStack stack, String text) {
-        return lore(stack).stream().anyMatch(l -> l.contains(text));
     }
 }

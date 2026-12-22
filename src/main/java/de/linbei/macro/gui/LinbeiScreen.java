@@ -162,20 +162,7 @@ public final class LinbeiScreen extends Screen {
             }
             case SKYBLOCK -> {
                 r.add(Rows.feature(Feature.SPEED_DIAL));
-                Rows.Toggle tip = new Rows.Toggle(tr(Feature.AUTO_TIP.titleKey()), tr(Feature.AUTO_TIP.descKey()), Feature.AUTO_TIP::raw, on -> {
-                    Feature.AUTO_TIP.set(on);
-                    if (on) Features.resetAutoTip();
-                });
-                tip.risky = true;
-                tip.keywords = "auto_tip tipall";
-                r.add(tip);
-                r.add(Rows.feature(Feature.NO_SHORTBOW_PULL));
-                r.add(Rows.feature(Feature.FORCE_TOGGLE_USE));
                 r.add(Rows.feature(Feature.GOON_BLOCKER));
-                r.add(new Rows.Header("macro_mod.gui2.dungeon"));
-                r.add(Rows.feature(Feature.GHOST_PICKAXE));
-                r.add(Rows.key(Keys.ghostPickaxe).under(Feature.GHOST_PICKAXE::on, tr(Feature.GHOST_PICKAXE.titleKey())));
-                r.add(Rows.feature(Feature.ZERO_PING_BREAKER));
                 r.add(new Rows.Header("macro_mod.gui2.dial_keys"));
                 for (KeyMapping k : List.of(Keys.dialRight, Keys.dialLeft, Keys.dialUp, Keys.dialDown, Keys.dialPageUp, Keys.dialPageDown, Keys.dialStar)) {
                     r.add(Rows.key(k));
@@ -527,25 +514,18 @@ public final class LinbeiScreen extends Screen {
         int right = controlRight();
         int textW = right - r.controlWidth(this.font) - 10 - tx;
         int ty = r.desc == null ? y + (h - 8) / 2 : y + 6;
-        int badgeW = r.risky ? this.font.width(tr("macro_mod.gui2.risk")) + 8 : 0;
-        String title = Draw.fit(this.font, r.title, textW - (badgeW == 0 ? 0 : badgeW + 5));
+        String title = Draw.fit(this.font, r.title, textW);
         g.text(this.font, title, tx, ty, usable ? Draw.TEXT : Draw.FAINT, false);
-        if (r.risky) {
-            int bx = tx + this.font.width(title) + 5;
-            Draw.round(g, bx, ty - 2, badgeW, 12, 4, 0x40FFC24D);
-            g.text(this.font, tr("macro_mod.gui2.risk"), bx + 4, ty, Draw.WARN, false);
-        }
         if (r.desc != null) g.text(this.font, Draw.fit(this.font, r.desc, textW), tx, ty + 11, usable ? Draw.DIM : Draw.FAINT, false);
         r.control(g, this.font, right, y + h / 2, hovered && usable);
     }
 
-    /** What does not fit in the line: the whole description, the risk, why it is greyed out. */
+    /** What does not fit in the line: the whole description, why it is greyed out. */
     private void tooltip(GuiGraphicsExtractor g, Rows.Row r, int mouseX, int mouseY) {
         List<FormattedCharSequence> lines = new ArrayList<>();
         int wrap = Math.min(240, this.width - 30);
         int textW = controlRight() - r.controlWidth(this.font) - 10 - (listX() + 8 + r.indent * 12);
         if (r.desc != null && this.font.width(r.desc) > textW) lines.addAll(this.font.split(r.desc, wrap));
-        if (r.risky) lines.addAll(this.font.split(tr("macro_mod.gui2.risk.desc").withColor(Draw.WARN & 0xFFFFFF), wrap));
         if (!r.enabled.getAsBoolean() && r.needs != null) {
             lines.addAll(this.font.split(tr("macro_mod.gui2.needs", r.needs).withColor(Draw.DIM & 0xFFFFFF), wrap));
         }
