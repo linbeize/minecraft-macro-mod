@@ -187,19 +187,57 @@ class PackCacheTest {
         assertTrue(reloads.isEmpty());
     }
 
+    /** SkyBlock -> lobby (clear, nothing sent) -> SkyBlock (sent once we are in). */
     @Test
-    void clearAloneRemovesPacksShortlyAfter() throws Exception {
-        join("s", A, HA);
-        reloads.clear();
-        cache.popAll(manager);
-        now += PackCache.SETTLE_MS - 1;
+    void movingThroughALobbyDoesNotReload() throws Exception {
+        join("s");
+        push(A, HA);
+        settle();
+        now += PackCache.SETTLE_MS;
         cache.tick(manager, true);
+        reloads.clear();
+        for (int i = 0; i < 2; i++) {
+            cache.popAll(manager);
+            join("s");
+            now += 60_000;
+            cache.tick(manager, true);
+            settle();
+        }
+        assertTrue(push(A, HA));
         settle();
         assertTrue(reloads.isEmpty());
-        now++;
+    }
+
+    @Test
+    void clearWhileSwitchingDoesNotReload() throws Exception {
+        join("s", A, HA);
+        reloads.clear();
+        cache.configuring();
+        cache.popAll(manager);
+        cache.configured(manager, "s");
+        settle();
+        assertTrue(push(A, HA));
+        settle();
+        assertTrue(reloads.isEmpty());
+    }
+
+    @Test
+    void leavingFromALobbyStillRemembersThePacks() throws Exception {
+        join("s", A, HA);
+        cache.popAll(manager);
+        leave();
+        assertEquals(List.of(new PackCache.Entry(A, HA.toString())), PackCache.load(file).packs());
+    }
+
+    @Test
+    void clearThenOtherPackReplacesTheOldOne() throws Exception {
+        join("s", A, HA);
+        cache.popAll(manager);
+        push(C, HC);
+        now += PackCache.SETTLE_MS;
         cache.tick(manager, true);
         settle();
-        assertEquals(List.of(List.of()), reloads);
+        assertEquals(List.of(C), reloads.getLast());
     }
 
     @Test

@@ -116,6 +116,11 @@ public final class PackCache {
         return true;
     }
 
+    /** Mixin: the server removes one pack; vanilla does that, this only leaves a trace in the log. */
+    public static void onPop(UUID id) {
+        if (enabled()) log("server removed pack {}", id);
+    }
+
     /** Mixin: the server sent a pack. True = it is already loaded, nothing left to do. */
     public static boolean onPush(ServerPackManager manager, UUID id, HashCode hash) {
         return enabled() && INSTANCE.push(manager, id, hash);
@@ -136,21 +141,26 @@ public final class PackCache {
     }
 
     /**
-     * Servers and proxies often clear all packs and send the same ones again (switching lobbies);
-     * so loaded packs only go once it is clear that they aren't asked for again.
+     * Networks clear all packs when moving you between their servers and send the same ones again,
+     * sometimes much later (lobby in between). So on the same network a clear alone unloads
+     * nothing, like in ResourcePackCached; packs go when others are sent instead or you leave.
      */
     void popAll(ServerPackManager manager) {
         keepLoaded(manager);
-        serverSpoke();
+        if (host != null) keptHost = host;
+        log("server cleared all packs, keeping {} loaded", kept.size());
     }
 
     boolean push(ServerPackManager manager, UUID id, HashCode hash) {
-        serverSpoke();
+        touched = true;
+        sweepAt = clock.getAsLong() + SETTLE_MS;
         if (hash == null || manager.packPromptStatus != PackPromptStatus.ALLOWED || !claimable(manager, id, hash)) {
+            log("server sent pack {} (sha1 {}, {}): has to be loaded; loaded now: {}", id, hash, manager.packPromptStatus, loaded(manager));
             kept.remove(id); // vanilla replaces a pack with the same id itself
             return false;
         }
         kept.remove(id);
+        log("server sent pack {}: already loaded", id);
         // The answers vanilla gives for a pack it had to load.
         PackLoadFeedback feedback = manager.packLoadFeedback;
         feedback.reportUpdate(id, PackLoadFeedback.Update.ACCEPTED);
@@ -162,6 +172,7 @@ public final class PackCache {
     /** Joining, or a proxy moving us to another server: packs are settled when this phase ends, not by time. */
     void configuring() {
         inPlay = false;
+        touched = sweepAt != 0; // packs sent just before the move still decide what stays
     }
 
     /** The configuration phase is over; we are about to enter the world. */
@@ -182,9 +193,8 @@ public final class PackCache {
         }
     }
 
-    private void serverSpoke() {
-        touched = true;
-        sweepAt = clock.getAsLong() + SETTLE_MS;
+    private static void log(String message, Object... args) {
+        MacroModClient.LOGGER.info("Server pack cache: " + message, args);
     }
 
     /** Marks loaded packs as kept and removes the rest (still downloading, or impossible to recognise again). */
@@ -204,6 +214,7 @@ public final class PackCache {
     }
 
     private void sweep(ServerPackManager manager) {
+        if (!kept.isEmpty()) log("unloading {} (server {}, packs came from {})", kept, host, keptHost);
         for (UUID id : kept) manager.popPack(id);
         kept.clear();
         sweepAt = 0;
