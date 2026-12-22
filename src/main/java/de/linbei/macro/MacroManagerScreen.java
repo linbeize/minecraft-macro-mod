@@ -2,6 +2,8 @@ package de.linbei.macro;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import de.linbei.macro.compat.Compat;
+import de.linbei.macro.gui.Draw;
+import de.linbei.macro.gui.FlatButton;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -70,6 +72,7 @@ public class MacroManagerScreen extends Screen {
     private static String draftNameInput; // what is typed in the name box
     private static int listScroll;
 
+    private final Screen parent;
     private final MacroEngine engine = MacroModClient.ENGINE;
     private final List<String> scripts = new ArrayList<>();
     private final List<Button> rowButtons = new ArrayList<>();
@@ -86,9 +89,6 @@ public class MacroManagerScreen extends Screen {
     private Button repeatBtn;
     private Button aimBtn;
     private Button hudBtn;
-    private Button chEventsBtn;
-    private Button sprintBtn;
-    private Button onlineBtn;
     private Button toggleBindBtn;
     private Button stopBindBtn;
     private Button copyBtn;
@@ -116,8 +116,9 @@ public class MacroManagerScreen extends Screen {
     private int contentBottom;
     private int barTop;
 
-    public MacroManagerScreen() {
+    public MacroManagerScreen(Screen parent) {
         super(Component.translatable("macro_mod.gui.title"));
+        this.parent = parent;
     }
 
     // ================================================================== layout
@@ -153,20 +154,11 @@ public class MacroManagerScreen extends Screen {
                 "macro_mod.gui.bind.tooltip", b -> startBind(BindTarget.STOP));
         imeBtn = button(fit(50, Component.translatable("macro_mod.gui.ime", MacroModClient.onOff(false))),
                 "macro_mod.gui.ime.tooltip", b -> toggleIme());
-        chEventsBtn = button(fit(60, Component.translatable("macro_mod.gui.chevents")),
-                "macro_mod.gui.chevents.tooltip", b -> Compat.setScreen(this.minecraft, new ChEventsScreen(this)));
-        chEventsBtn.setMessage(Component.translatable("macro_mod.gui.chevents"));
-        sprintBtn = button(fit(60, Component.translatable("macro_mod.gui.sprint")),
-                "macro_mod.gui.sprint.tooltip", b -> Compat.setScreen(this.minecraft, new SprintHudScreen(this)));
-        sprintBtn.setMessage(Component.translatable("macro_mod.gui.sprint"));
-        onlineBtn = button(fit(50, Component.translatable("macro_mod.gui.online")),
-                "macro_mod.gui.online.tooltip", b -> Compat.setScreen(this.minecraft, new de.linbei.macro.online.OnlineScreen(this)));
-        onlineBtn.setMessage(Component.translatable("macro_mod.gui.online"));
         Button help = button(20, "macro_mod.gui.help", b -> {});
         help.setMessage(Component.literal("?"));
         Button done = button(fit(50, Component.translatable("gui.done")), null, b -> onClose());
         done.setMessage(Component.translatable("gui.done"));
-        List<AbstractWidget> bar = List.of(runBtn, stopBtn, repeatBtn, aimBtn, hudBtn, chEventsBtn, sprintBtn, onlineBtn, toggleBindBtn, stopBindBtn, imeBtn, help, done);
+        List<AbstractWidget> bar = List.of(runBtn, stopBtn, repeatBtn, aimBtn, hudBtn, toggleBindBtn, stopBindBtn, imeBtn, help, done);
         barTop = flowLayout(bar);
         bar.forEach(this::addRenderableWidget);
         contentBottom = barTop - 14;
@@ -178,18 +170,18 @@ public class MacroManagerScreen extends Screen {
         rowButtons.clear();
         for (int i = 0; i < listRows; i++) {
             final int row = i;
-            Button b = Button.builder(Component.empty(), x -> onRowClicked(row))
+            Button b = FlatButton.flat(Component.empty(), x -> onRowClicked(row))
                     .bounds(leftX, listTop + i * (ROW_H + 2), leftW, ROW_H).build();
             rowButtons.add(addRenderableWidget(b));
         }
         int aw = (leftW - 2 * GAP) / 3;
-        addRenderableWidget(Button.builder(Component.translatable("macro_mod.gui.new"), b -> newScript())
+        addRenderableWidget(FlatButton.flat(Component.translatable("macro_mod.gui.new"), b -> newScript())
                 .bounds(leftX, actionY, aw, ROW_H)
                 .tooltip(Tooltip.create(Component.translatable("macro_mod.gui.new.tooltip"))).build());
-        copyBtn = addRenderableWidget(Button.builder(Component.translatable("macro_mod.gui.copy"), b -> copyScript())
+        copyBtn = addRenderableWidget(FlatButton.flat(Component.translatable("macro_mod.gui.copy"), b -> copyScript())
                 .bounds(leftX + aw + GAP, actionY, aw, ROW_H)
                 .tooltip(Tooltip.create(Component.translatable("macro_mod.gui.copy.tooltip"))).build());
-        deleteBtn = addRenderableWidget(Button.builder(Component.translatable("macro_mod.gui.delete"), b -> deleteScript())
+        deleteBtn = addRenderableWidget(FlatButton.flat(Component.translatable("macro_mod.gui.delete"), b -> deleteScript())
                 .bounds(leftX + 2 * (aw + GAP), actionY, leftW - 2 * (aw + GAP), ROW_H)
                 .tooltip(Tooltip.create(Component.translatable("macro_mod.gui.delete.tooltip"))).build());
 
@@ -222,11 +214,11 @@ public class MacroManagerScreen extends Screen {
         nameWidget.setTooltip(Tooltip.create(Component.translatable("macro_mod.gui.name.tooltip")));
         addRenderableWidget(nameWidget);
         int bx = nameWidget.getRight() + GAP;
-        addRenderableWidget(Button.builder(Component.translatable("macro_mod.gui.save"), b -> save())
+        addRenderableWidget(FlatButton.flat(Component.translatable("macro_mod.gui.save"), b -> save())
                 .bounds(bx, top, bw, ROW_H).tooltip(Tooltip.create(Component.translatable("macro_mod.gui.save.tooltip"))).build());
-        renameBtn = addRenderableWidget(Button.builder(Component.translatable("macro_mod.gui.rename"), b -> rename())
+        renameBtn = addRenderableWidget(FlatButton.flat(Component.translatable("macro_mod.gui.rename"), b -> rename())
                 .bounds(bx + bw + GAP, top, bw, ROW_H).tooltip(Tooltip.create(Component.translatable("macro_mod.gui.rename.tooltip"))).build());
-        revertBtn = addRenderableWidget(Button.builder(Component.translatable("macro_mod.gui.revert"), b -> revert())
+        revertBtn = addRenderableWidget(FlatButton.flat(Component.translatable("macro_mod.gui.revert"), b -> revert())
                 .bounds(bx + 2 * (bw + GAP), top, bw, ROW_H).tooltip(Tooltip.create(Component.translatable("macro_mod.gui.revert.tooltip"))).build());
 
         // ---- right: editor
@@ -263,7 +255,7 @@ public class MacroManagerScreen extends Screen {
     }
 
     private Button button(int width, String tooltipKey, Button.OnPress press) {
-        Button.Builder b = Button.builder(Component.empty(), press).size(width, ROW_H);
+        FlatButton.Flat b = FlatButton.flat(Component.empty(), press).size(width, ROW_H);
         if (tooltipKey != null) b.tooltip(Tooltip.create(Component.translatable(tooltipKey)));
         return b.build();
     }
@@ -693,6 +685,11 @@ public class MacroManagerScreen extends Screen {
     }
 
     @Override
+    public void onClose() {
+        Compat.setScreen(this.minecraft, parent);
+    }
+
+    @Override
     public boolean isPauseScreen() {
         return false;
     }
@@ -710,8 +707,8 @@ public class MacroManagerScreen extends Screen {
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractBackground(g, mouseX, mouseY, delta);
         // script list panel
-        g.fill(leftX - 3, top - 3, leftX + leftW + 3, contentBottom + 3, 0x90000000);
-        g.fill(leftX - 3, top - 3, leftX + leftW + 3, top - 2, 0x40FFFFFF);
+        g.fill(0, 0, this.width, this.height, 0xD0161B22);
+        Draw.round(g, leftX - 3, top - 3, leftW + 6, contentBottom - top + 6, 8, 0xFF10151B);
     }
 
     @Override

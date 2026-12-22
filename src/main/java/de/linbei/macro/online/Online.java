@@ -6,6 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import de.linbei.macro.MacroModClient;
 import de.linbei.macro.MacroSettings;
 import de.linbei.macro.compat.Compat;
+import de.linbei.macro.feature.Features;
+import de.linbei.macro.gui.LinbeiScreen;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
@@ -57,7 +59,7 @@ public final class Online {
         }
         MacroSettings.Settings s = settings();
         boolean shaft = s.ircEnabled && (s.shaftBroadcast || s.shaftReceive);
-        HypixelLocation.tick(shaft || s.corpseHighlight || s.chEvents);
+        HypixelLocation.tick(shaft || s.corpseHighlight || s.chEvents, Features.needArea());
         Tasks.tick();
         if (s.ircEnabled) MineshaftShare.tick();
         MineshaftCorpses.tick(mc);
@@ -72,7 +74,6 @@ public final class Online {
     // ================================================================== settings
 
     public enum Option {
-        // Left column of the settings screen: everything before IRC; right column: IRC and after.
         CHAT_COPY(false), INFINITE_CHAT(false), UPDATE_CHECK(false), OWN_NAME(false),
         PARTY_CMDS(false), PARTY_TRANSFER(false), PARTY_DUNGEON(false), PARTY_DM_INVITE(false),
         IRC(false),
@@ -168,6 +169,15 @@ public final class Online {
         return HypixelLocation.inDungeon();
     }
 
+    public static boolean onHypixel() {
+        return HypixelLocation.onHypixel(Minecraft.getInstance());
+    }
+
+    /** SkyBlock area from the tab list ("Hub", "Dwarven Mines", …); only read while a feature needs it. */
+    public static String area() {
+        return HypixelLocation.tabArea();
+    }
+
     public static Component statusText() {
         return switch (XsdChat.state()) {
             case OFF -> Component.translatable("macro_mod.xsdc.state.off").withStyle(ChatFormatting.GRAY);
@@ -203,7 +213,12 @@ public final class Online {
                         return sendChat(StringArgumentType.getString(ctx, "message")) ? 1 : 0;
                     })));
 
-            LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommands.literal("mmacro")
+            for (String name : MacroModClient.COMMANDS) dispatcher.register(commandTree(name));
+        });
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> commandTree(String name) {
+        return ClientCommands.literal(name)
                     .then(ClientCommands.literal("pc")
                             .executes(ctx -> partyReply(PartyCommands.status(Minecraft.getInstance().getUser().getName())))
                             .then(ClientCommands.literal("on").executes(ctx -> { set(Option.PARTY_CMDS, true); return partyReply(PartyCommands.status(Minecraft.getInstance().getUser().getName())); }))
@@ -222,7 +237,7 @@ public final class Online {
                             })))
                     .then(ClientCommands.literal("online").executes(ctx -> {
                         Minecraft mc = ctx.getSource().getClient();
-                        mc.execute(() -> Compat.setScreen(mc, new OnlineScreen(null)));
+                        mc.execute(() -> Compat.setScreen(mc, new LinbeiScreen(LinbeiScreen.Page.CHAT)));
                         return 1;
                     }))
                     .then(ClientCommands.literal("irc")
@@ -240,8 +255,6 @@ public final class Online {
                                 MineshaftCorpses.debug().forEach(XsdChat::print);
                                 return 1;
                             })));
-            dispatcher.register(root);
-        });
     }
 
     private static int toggle(CommandContext<FabricClientCommandSource> ctx, boolean on) {

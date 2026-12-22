@@ -175,7 +175,7 @@ public final class MineshaftCorpses {
         return null;
     }
 
-    /** /mmacro shaft debug: why corpses are (not) found. */
+    /** /linbei shaft debug: why corpses are (not) found. */
     static List<Component> debug() {
         Minecraft mc = Minecraft.getInstance();
         List<Component> out = new ArrayList<>();

@@ -1,6 +1,7 @@
 package de.linbei.macro;
 
 import de.linbei.macro.compat.Compat;
+import de.linbei.macro.gui.HudEditScreen;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -16,6 +17,8 @@ import java.util.Objects;
 
 /** Movable overlay listing running and upcoming mining events. */
 public final class ChEventsHud {
+    public static final int DEFAULT_X = 2;
+    public static final int DEFAULT_Y = 40;
     private static final int PAD = 4;
     private static final int LINE_GAP = 1;
 
@@ -26,10 +29,10 @@ public final class ChEventsHud {
                 (graphics, deltaTracker) -> {
                     Minecraft mc = Minecraft.getInstance();
                     // The position editor draws its own copy (the HUD would sit under the screen).
-                    if (!MacroModClient.settings().chEvents || Compat.screen(mc) instanceof ChEventsScreen) return;
+                    if (!MacroModClient.settings().chEvents || Compat.screen(mc) instanceof HudEditScreen) return;
                     // Shown everywhere except inside a dungeon run.
                     if (de.linbei.macro.online.Online.inDungeon()) return;
-                    draw(graphics, mc.font, lines(), false);
+                    draw(graphics, mc.font, lines());
                 });
     }
 
@@ -52,18 +55,11 @@ public final class ChEventsHud {
     }
 
     /** Draws the box at the saved position; returns {x, y, w, h}. */
-    public static int[] draw(GuiGraphicsExtractor g, Font font, List<Component> lines, boolean highlight) {
+    public static int[] draw(GuiGraphicsExtractor g, Font font, List<Component> lines) {
         int[] size = size(font, lines);
         int[] pos = position(size[0], size[1]);
         int x = pos[0], y = pos[1], w = size[0], h = size[1];
         g.fill(x, y, x + w, y + h, 0x90000000);
-        if (highlight) {
-            int c = 0xFFFFD040;
-            g.fill(x, y, x + w, y + 1, c);
-            g.fill(x, y + h - 1, x + w, y + h, c);
-            g.fill(x, y, x + 1, y + h, c);
-            g.fill(x + w - 1, y, x + w, y + h, c);
-        }
         int ty = y + PAD;
         for (Component c : lines) {
             g.text(font, c, x + PAD, ty, 0xFFFFFFFF, true);

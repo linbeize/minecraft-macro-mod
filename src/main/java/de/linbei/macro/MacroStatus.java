@@ -6,7 +6,7 @@ import net.minecraft.network.chat.MutableComponent;
 
 import java.util.Locale;
 
-/** Human-readable engine status, shared by the HUD, the GUI and /mmacro status. */
+/** Human-readable engine status, shared by the HUD, the GUI and /linbei status. */
 public final class MacroStatus {
     public static final int COLOR_RUNNING = 0xFF55FF55;
     public static final int COLOR_PAUSED = 0xFFFFD040;

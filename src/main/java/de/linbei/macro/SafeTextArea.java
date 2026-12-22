@@ -1,6 +1,7 @@
 package de.linbei.macro;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import de.linbei.macro.gui.Draw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -84,6 +85,7 @@ public class SafeTextArea extends AbstractWidget {
     private int scrollLine;
     private int scrollX;
     private boolean allSelected;
+    private boolean frameless;
 
     public SafeTextArea(Font font, int x, int y, int width, int height, Component message, boolean multiline) {
         super(x, y, width, height, message);
@@ -113,6 +115,8 @@ public class SafeTextArea extends AbstractWidget {
 
     public void setValueListener(Consumer<String> listener) { this.listener = listener; }
     public void setPlaceholder(Component placeholder) { this.placeholder = placeholder; }
+    /** Without its own box, for screens that draw one. */
+    public void setFrameless(boolean frameless) { this.frameless = frameless; }
     public void setMaxChars(int maxChars) { this.maxChars = maxChars; }
 
     private void changed() {
@@ -295,8 +299,10 @@ public class SafeTextArea extends AbstractWidget {
         int w = getWidth();
         int h = getHeight();
         int innerW = w - 2 * PAD;
-        g.fill(x, y, x + w, y + h, isFocused() ? 0xFFFFFFFF : 0xFFA0A0A0);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFF000000);
+        if (!frameless) {
+            Draw.round(g, x, y, w, h, 6, isFocused() ? Draw.ACCENT : 0xFF39424D);
+            Draw.round(g, x + 1, y + 1, w - 2, h - 2, 5, 0xFF0D1117);
+        }
         if (isFocused()) ensureCursorVisible(innerW);
 
         boolean empty = lines.size() == 1 && lines.get(0).isEmpty();

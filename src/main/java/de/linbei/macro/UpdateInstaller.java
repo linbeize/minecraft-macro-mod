@@ -32,7 +32,7 @@ import java.util.stream.Stream;
 /**
  * "Auto update": downloads the new jar, checks it against a SHA-256 that two independent sources
  * agree on, and arranges for it to replace the running jar once the game has exited (see
- * {@link UpdateSwap}). Only ever started by the player (the chat button or /mmacro update install).
+ * {@link UpdateSwap}). Only ever started by the player (the chat button or /linbei update install).
  */
 public final class UpdateInstaller {
     // Jars were called "client-utilities-..." up to 0.3.15 and are "linbei-mod-..." since; both are
@@ -100,7 +100,7 @@ public final class UpdateInstaller {
 
     // ================================================================== install
 
-    /** /mmacro update install (or the chat button). */
+    /** /linbei update install (or the chat button). */
     public static void install() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
