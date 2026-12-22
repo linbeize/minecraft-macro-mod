@@ -1,6 +1,7 @@
 package de.linbei.macro;
 
 import de.linbei.macro.compat.Compat;
+import de.linbei.macro.gui.HudEditScreen;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -62,8 +63,8 @@ public final class SprintHud {
                 (graphics, deltaTracker) -> {
                     Minecraft mc = Minecraft.getInstance();
                     // The position editor draws its own copy.
-                    if (!MacroModClient.settings().sprintHud || mc.player == null || Compat.screen(mc) instanceof SprintHudScreen) return;
-                    draw(graphics, mc, false, false);
+                    if (!MacroModClient.settings().sprintHud || mc.player == null || Compat.screen(mc) instanceof HudEditScreen) return;
+                    draw(graphics, mc, false);
                 });
     }
 
@@ -91,6 +92,14 @@ public final class SprintHud {
         boolean bottom = y + boxH / 2 > screenH / 2;
         Anchor a = right ? (bottom ? Anchor.BOTTOM_RIGHT : Anchor.TOP_RIGHT) : (bottom ? Anchor.BOTTOM_LEFT : Anchor.TOP_LEFT);
         return new Placement(a, right ? screenW - x - boxW : x, bottom ? screenH - y - boxH : y);
+    }
+
+    /** Saves a box dragged to (x, y) relative to the nearest corner. */
+    public static void moveTo(MacroSettings.Settings s, int x, int y, int boxW, int boxH, int screenW, int screenH) {
+        Placement p = placementFor(x, y, boxW, boxH, screenW, screenH);
+        s.sprintAnchor = p.anchor();
+        s.sprintX = p.offX();
+        s.sprintY = p.offY();
     }
 
     // ================================================================== text
@@ -169,9 +178,9 @@ public final class SprintHud {
 
     /**
      * Draws the HUD at the saved position and returns its box {x, y, w, h} in GUI pixels.
-     * {@code preview} shows sample text; {@code highlight} outlines the box (position editor).
+     * {@code preview} shows sample text (position editor).
      */
-    static int[] draw(GuiGraphicsExtractor g, Minecraft mc, boolean preview, boolean highlight) {
+    public static int[] draw(GuiGraphicsExtractor g, Minecraft mc, boolean preview) {
         MacroSettings.Settings s = MacroModClient.settings();
         Font font = mc.font;
         List<Component> lines = lines(mc, preview);
@@ -212,14 +221,7 @@ public final class SprintHud {
         }
         g.pose().popMatrix();
 
-        if (highlight) {
-            int c = 0xFFFFD040;
-            g.fill(x - 2, y - 2, x + bw + 2, y - 1, c);
-            g.fill(x - 2, y + bh + 1, x + bw + 2, y + bh + 2, c);
-            g.fill(x - 2, y - 2, x - 1, y + bh + 2, c);
-            g.fill(x + bw + 1, y - 2, x + bw + 2, y + bh + 2, c);
-        }
-        return new int[]{x - 2, y - 2, bw + 4, bh + 4};
+        return new int[]{x, y, bw, bh};
     }
 
     /** A small front view of the player, like the inventory screen's, with the real pose. */

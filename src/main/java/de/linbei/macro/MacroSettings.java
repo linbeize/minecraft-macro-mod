@@ -2,6 +2,8 @@ package de.linbei.macro;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import de.linbei.macro.compat.Compat;
+import de.linbei.macro.feature.Feature;
+import de.linbei.macro.feature.Num;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -9,6 +11,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Properties;
 
 /**
@@ -73,6 +77,13 @@ public final class MacroSettings {
         s.showOwnName = Boolean.parseBoolean(p.getProperty("showOwnName", Boolean.toString(s.showOwnName)));
         s.packCache = Boolean.parseBoolean(p.getProperty("packCache", Boolean.toString(s.packCache)));
         s.partyIgnored = p.getProperty("partyIgnored", s.partyIgnored);
+        for (Feature f : Feature.values()) {
+            String v = p.getProperty("feature." + f.id());
+            if (v != null) s.features.put(f, Boolean.parseBoolean(v));
+        }
+        for (Num n : Num.values()) {
+            s.numbers.put(n, n.clamp(parseInt(p.getProperty("number." + n.id()), n.def)));
+        }
         return s;
     }
 
@@ -116,6 +127,8 @@ public final class MacroSettings {
             p.setProperty("showOwnName", Boolean.toString(s.showOwnName));
             p.setProperty("packCache", Boolean.toString(s.packCache));
             p.setProperty("partyIgnored", s.partyIgnored);
+            for (Feature f : Feature.values()) p.setProperty("feature." + f.id(), Boolean.toString(s.feature(f)));
+            for (Num n : Num.values()) p.setProperty("number." + n.id(), Integer.toString(s.number(n)));
             if (s.lastScript != null) p.setProperty("lastScript", s.lastScript);
             try (OutputStream out = Files.newOutputStream(FILE)) {
                 p.store(out, "Macro mod settings (hotkeys live in options.txt)");
@@ -146,8 +159,8 @@ public final class MacroSettings {
         public boolean imeEditor = false;
         /** Mining events overlay (api.soopy.dev); off by default, it makes network requests. */
         public boolean chEvents = false;
-        public int chEventsX = ChEventsScreen.DEFAULT_X;
-        public int chEventsY = ChEventsScreen.DEFAULT_Y;
+        public int chEventsX = ChEventsHud.DEFAULT_X;
+        public int chEventsY = ChEventsHud.DEFAULT_Y;
         /** XSDChat relay (Skydiao); off by default, it connects to a third-party server. */
         public boolean ircEnabled = false;
         public boolean ircJoinTip = true;
@@ -193,5 +206,18 @@ public final class MacroSettings {
         public boolean packCache = true;
         /** Space-separated players whose party chat commands are ignored. */
         public String partyIgnored = "";
+        /** On/off features and number options; a missing entry means the default. */
+        public final Map<Feature, Boolean> features = new EnumMap<>(Feature.class);
+        public final Map<Num, Integer> numbers = new EnumMap<>(Num.class);
+
+        public boolean feature(Feature f) {
+            Boolean on = features.get(f);
+            return on == null ? f.defaultOn : on;
+        }
+
+        public int number(Num n) {
+            Integer v = numbers.get(n);
+            return v == null ? n.def : v;
+        }
     }
 }

@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Checks for a newer release once per game start (in the background) and tells the player in chat
- * the first time they are in a world. /mmacro update checks on demand.
+ * the first time they are in a world. /linbei update checks on demand.
  *
  * <p>github.com and api.github.com are slow or blocked in some regions, so the same small file
  * ({@code latest.json}, written by the release workflow to the {@code update-info} branch) is
@@ -81,7 +81,7 @@ public final class UpdateChecker {
     private static volatile boolean failed;
     private static volatile boolean inFlight;
     private static boolean notified;
-    /** A manual /mmacro update is waiting for its answer. */
+    /** A manual /linbei update is waiting for its answer. */
     private static volatile boolean reportNext;
 
     private UpdateChecker() {}
@@ -112,7 +112,7 @@ public final class UpdateChecker {
         if (MacroModClient.settings().updateCheck) checkAsync();
     }
 
-    /** /mmacro update: check now and always report the result. */
+    /** /linbei update: check now and always report the result. */
     public static void checkNow() {
         // Report the fresh answer, not the result of an earlier check.
         if (!inFlight) checked = false;
@@ -398,7 +398,7 @@ public final class UpdateChecker {
             if (r.sha256Confirmed() && UpdateInstaller.canInstall()) {
                 line.append(Component.literal(" ")).append(Component.literal("[").append(Component.translatable("macro_mod.update.auto")).append("]")
                         .withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN).withBold(true).withUnderlined(true)
-                                .withClickEvent(new ClickEvent.RunCommand("/mmacro update install"))
+                                .withClickEvent(new ClickEvent.RunCommand("/linbei update install"))
                                 .withHoverEvent(new HoverEvent.ShowText(Component.translatable("macro_mod.update.auto.hover")))));
             }
         }

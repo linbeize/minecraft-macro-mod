@@ -11,7 +11,16 @@
     "EntityTurnMixin",
     "OwnNameMixin",
     "ServerPackManagerMixin",
-    "DownloadedPackSourceMixin"
+    "DownloadedPackSourceMixin",
+    "ServerTickMixin",
+    "GamePacketsMixin",
+    "ToggleKeyMixin",
+    "PlayerPatchesMixin",
+    "FluidFogMixin",
+    "SuffocationOverlayMixin",
+    "TooltipPositionMixin",
+    "MouseWheelMixin",
+    "FastIpPingMixin"
   ],
   "injectors": {
     "defaultRequire": 1

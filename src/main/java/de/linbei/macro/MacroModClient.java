@@ -6,6 +6,10 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import de.linbei.macro.compat.Compat;
+import de.linbei.macro.feature.Features;
+import de.linbei.macro.feature.LifeSavers;
+import de.linbei.macro.gui.HudEditScreen;
+import de.linbei.macro.gui.LinbeiScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -15,6 +19,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -25,6 +30,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.function.Supplier;
 
 public class MacroModClient implements ClientModInitializer {
     public static final String MOD_ID = "client_utilities";
@@ -87,6 +94,7 @@ public class MacroModClient implements ClientModInitializer {
         ChEventsHud.register();
         SprintHud.register();
         de.linbei.macro.online.Online.init();
+        Features.init(category);
         UpdateChecker.init();
         UpdateInstaller.init();
     }
@@ -115,15 +123,16 @@ public class MacroModClient implements ClientModInitializer {
         while (toggleKey.consumeClick()) notify(toggleRun(), true);
         while (stopKey.consumeClick()) notify(stop(), true);
         while (aimLockKey.consumeClick()) notify(setAimLock(!ENGINE.isAimLock()), true);
-        while (guiKey.consumeClick()) Compat.setScreen(client, new MacroManagerScreen());
+        while (guiKey.consumeClick()) Compat.setScreen(client, new LinbeiScreen());
 
         ENGINE.tick(client);
         de.linbei.macro.online.Online.tick(client);
+        Features.tick(client);
         UpdateChecker.tick(client);
         UpdateInstaller.tick(client);
         // Also fetch while the position editor is open, so its preview has real data.
         ChEvents.tick((settings.chEvents && client.level != null && !de.linbei.macro.online.Online.inDungeon())
-                || Compat.screen(client) instanceof ChEventsScreen);
+                || Compat.screen(client) instanceof HudEditScreen);
     }
 
     // ------------------------------------------------------------------ shared actions (keys, commands, GUI)
@@ -132,6 +141,8 @@ public class MacroModClient implements ClientModInitializer {
 
     public static KeyMapping toggleKey() { return toggleKey; }
     public static KeyMapping stopKey() { return stopKey; }
+    public static KeyMapping aimLockKey() { return aimLockKey; }
+    public static KeyMapping guiKey() { return guiKey; }
 
     /** Start, pause or resume. */
     public static Component toggleRun() {
@@ -182,12 +193,6 @@ public class MacroModClient implements ClientModInitializer {
         MacroSettings.save(settings);
         if (on) ChEvents.refreshSoon();
         return Component.translatable("macro_mod.msg.chevents", onOff(on));
-    }
-
-    public static void setChEventsPos(int x, int y) {
-        settings.chEventsX = x;
-        settings.chEventsY = y;
-        MacroSettings.save(settings);
     }
 
     public static void setImeEditor(boolean on) {
@@ -278,10 +283,30 @@ public class MacroModClient implements ClientModInitializer {
     private static final SuggestionProvider<FabricClientCommandSource> SCRIPT_NAMES =
             (ctx, builder) -> SharedSuggestionProvider.suggest(MacroStorage.listScriptNamesQuietly(), builder);
 
+    /** The command, and its name up to 0.3.x, which keeps working. */
+    public static final List<String> COMMANDS = List.of("linbei", "mmacro");
+
     private static void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            LiteralArgumentBuilder<FabricClientCommandSource> root = ClientCommands.literal("mmacro")
-                    .executes(ctx -> reply(ctx, Component.translatable("macro_mod.cmd.help")))
+            for (String name : COMMANDS) dispatcher.register(commandTree(name));
+        });
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> commandTree(String name) {
+        return ClientCommands.literal(name)
+                    .executes(ctx -> openScreen(ctx, LinbeiScreen::new))
+                    .then(simple("help", ctx -> reply(ctx, Component.translatable("macro_mod.cmd.help"))))
+                    .then(simple("gui", ctx -> openScreen(ctx, LinbeiScreen::new)))
+                    .then(simple("macro", ctx -> openScreen(ctx, () -> new MacroManagerScreen(null))))
+                    .then(simple("tps", ctx -> reply(ctx, Features.tpsText())))
+                    .then(ClientCommands.literal("timer").then(simple("reset", ctx -> {
+                        LifeSavers.reset();
+                        return reply(ctx, Component.translatable("macro_mod.msg.timer_reset"));
+                    })))
+                    .then(ClientCommands.literal("autotip").then(simple("reset", ctx -> {
+                        Features.resetAutoTip();
+                        return reply(ctx, Component.translatable("macro_mod.msg.autotip_reset"));
+                    })))
                     .then(simple("start", ctx -> reply(ctx, ENGINE.isRunning()
                             ? Component.translatable("macro_mod.msg.already_running") : toggleRun())))
                     .then(simple("pause", ctx -> reply(ctx, ENGINE.isStopped()
@@ -295,12 +320,6 @@ public class MacroModClient implements ClientModInitializer {
                         } catch (IOException e) {
                             return fail(ctx, describeError(e));
                         }
-                    }))
-                    .then(simple("gui", ctx -> {
-                        Minecraft mc = ctx.getSource().getClient();
-                        // Defer: the chat screen is still closing while the command runs.
-                        mc.execute(() -> Compat.setScreen(mc, new MacroManagerScreen()));
-                        return 1;
                     }))
                     .then(nameCommand("load"))
                     .then(nameCommand("import"))
@@ -319,21 +338,19 @@ public class MacroModClient implements ClientModInitializer {
                             })))
                     .then(toggle("repeat", MacroModClient::setRepeat))
                     .then(toggle("aimlock", MacroModClient::setAimLock))
-                    .then(toggle("hud", MacroModClient::setShowHud))
+                    .then(toggle("hud", MacroModClient::setShowHud)
+                            .executes(ctx -> openScreen(ctx, () -> new HudEditScreen(null))))
                     .then(toggle("chevents", MacroModClient::setChEvents)
-                            .executes(ctx -> {
-                                Minecraft mc = ctx.getSource().getClient();
-                                mc.execute(() -> Compat.setScreen(mc, new ChEventsScreen(null)));
-                                return 1;
-                            }))
+                            .executes(ctx -> openScreen(ctx, () -> new LinbeiScreen(LinbeiScreen.Page.MINING))))
                     .then(toggle("sprint", MacroModClient::setSprintHud)
-                            .executes(ctx -> {
-                                Minecraft mc = ctx.getSource().getClient();
-                                mc.execute(() -> Compat.setScreen(mc, new SprintHudScreen(null)));
-                                return 1;
-                            }));
-            dispatcher.register(root);
-        });
+                            .executes(ctx -> openScreen(ctx, () -> new LinbeiScreen(LinbeiScreen.Page.HUD))));
+    }
+
+    private static int openScreen(CommandContext<FabricClientCommandSource> ctx, Supplier<Screen> screen) {
+        Minecraft mc = ctx.getSource().getClient();
+        // Defer: the chat screen is still closing while the command runs.
+        mc.execute(() -> Compat.setScreen(mc, screen.get()));
+        return 1;
     }
 
     private interface Action {

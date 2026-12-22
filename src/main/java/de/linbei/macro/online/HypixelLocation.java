@@ -73,6 +73,7 @@ final class HypixelLocation {
             if (c == null) continue;
             String line = XsdChat.clean(c.getString()).trim();
             if (line.startsWith("Area: ")) return line.substring(6).trim();
+            if (line.startsWith("Dungeon: ")) return "Dungeon"; // inside a run, instead of "Area:"
         }
         return "";
     }
@@ -95,8 +96,12 @@ final class HypixelLocation {
         askAt = System.currentTimeMillis() + ASK_DELAY_MS;
     }
 
-    static void tick(boolean needed) {
-        if (needed && ++sidebarTimer >= 20) {
+    /**
+     * {@code needed}: a feature needs the exact mode, so ask with /locraw. {@code scan}: reading
+     * the tab list and sidebar is enough.
+     */
+    static void tick(boolean needed, boolean scan) {
+        if ((needed || scan) && ++sidebarTimer >= 20) {
             sidebarTimer = 0;
             Minecraft mc = Minecraft.getInstance();
             sidebarMineshaft = MineshaftShare.detectShaft(mc) != null
@@ -112,9 +117,13 @@ final class HypixelLocation {
         mc.player.connection.sendCommand("locraw");
     }
 
-    private static boolean onHypixel(Minecraft mc) {
+    /** By address, or by what the server calls itself (when playing through a proxy). */
+    static boolean onHypixel(Minecraft mc) {
         ServerData server = mc.getCurrentServer();
-        return server != null && server.ip.toLowerCase(Locale.ROOT).contains("hypixel");
+        if (server != null && server.ip.toLowerCase(Locale.ROOT).contains("hypixel")) return true;
+        ClientPacketListener conn = mc.getConnection();
+        String brand = conn == null ? null : conn.serverBrand();
+        return brand != null && brand.startsWith("Hypixel");
     }
 
     /** Returns true if the chat line was our /locraw reply (and should be hidden). */

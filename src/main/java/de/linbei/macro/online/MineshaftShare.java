@@ -167,7 +167,7 @@ public final class MineshaftShare {
                 && System.currentTimeMillis() - enteredAt > 4_000
                 && System.currentTimeMillis() - lastAcceptAt > 5 * 60_000) {
             offeredManual = true;
-            Style click = clickRun("/mmacro shaft broadcast", Component.translatable("macro_mod.shaft.manual.hover"));
+            Style click = clickRun("/linbei shaft broadcast", Component.translatable("macro_mod.shaft.manual.hover"));
             XsdChat.print(Component.translatable("macro_mod.shaft.manual").withStyle(ChatFormatting.YELLOW)
                     .append(Component.literal(" ")).append(button("macro_mod.shaft.manual.button", click)));
         }
@@ -241,7 +241,7 @@ public final class MineshaftShare {
         return Component.translatable("macro_mod.shaft.will_broadcast_now");
     }
 
-    /** One line of host-side state for /mmacro shaft debug. */
+    /** One line of host-side state for /linbei shaft debug. */
     static Component debugLine() {
         return Component.literal("host: broadcastSetting=" + settings().shaftBroadcast + " ircOnline=" + XsdChat.online()
                 + " allowShare=" + allowShare + " announced=" + announced + " closed=" + closed
@@ -301,7 +301,7 @@ public final class MineshaftShare {
 
         MutableComponent hover = Component.translatable("macro_mod.shaft.join.hover");
         if (!corpses.isEmpty()) hover = Component.translatable("macro_mod.shaft.corpses").append(corpseText).append("\n\n").append(hover);
-        Style click = clickRun("/mmacro shaft join " + host, hover);
+        Style click = clickRun("/linbei shaft join " + host, hover);
 
         Component shaft = type == null ? Component.literal("Glacite").withStyle(ChatFormatting.AQUA) : shaftLabel(type);
 
@@ -347,7 +347,7 @@ public final class MineshaftShare {
             XsdChat.print(Component.translatable("macro_mod.shaft.request_auto", player).withStyle(ChatFormatting.GREEN));
             if (!Tasks.busy()) startInviteFlow();
         } else {
-            Style click = clickRun("/mmacro shaft invite", Component.translatable("macro_mod.shaft.invite.hover"));
+            Style click = clickRun("/linbei shaft invite", Component.translatable("macro_mod.shaft.invite.hover"));
             XsdChat.print(Component.translatable("macro_mod.shaft.request", player, pendingInvites.size()).withStyle(ChatFormatting.GREEN)
                     .append(Component.literal(" ")).append(button("macro_mod.shaft.invite.button", click)));
         }

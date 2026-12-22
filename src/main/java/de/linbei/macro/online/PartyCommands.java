@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
  *   !tps                  -> server TPS in party chat (3 s cooldown)
  * </pre>
  * "." and "?" work as prefixes too. Your own messages never trigger anything; ignored players
- * (/mmacro pc ignore) are skipped.
+ * (/linbei pc ignore) are skipped.
  */
 public final class PartyCommands {
     enum Action { TRANSFER, WARP, ALLINVITE, PING, TPS, INVITE, DUNGEON }

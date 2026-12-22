@@ -13,9 +13,28 @@ import net.minecraft.client.resources.server.ServerPackManager;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.ToggleKeyMapping;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
+import net.minecraft.client.multiplayer.resolver.ServerNameResolver;
+import net.minecraft.client.renderer.ScreenEffectRenderer;
+import net.minecraft.client.renderer.fog.environment.LavaFogEnvironment;
+import net.minecraft.client.renderer.fog.environment.PowderedSnowFogEnvironment;
+import net.minecraft.network.protocol.common.ClientboundPingPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 import org.junit.jupiter.api.Test;
 
+import java.io.InputStream;
 import java.net.URL;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -58,5 +77,42 @@ class MixinTargetsTest {
         assertNotNull(ChatComponent.class.getDeclaredMethod("addMessageToDisplayQueue", GuiMessage.class));
         assertEquals(List.class, ChatComponent.class.getDeclaredField("trimmedMessages").getType());
         assertEquals(boolean.class, ChatScreen.class.getMethod("mouseClicked", MouseButtonEvent.class, boolean.class).getReturnType());
+    }
+
+    /** The optional mixins ({@code require = 0}) would otherwise stop working silently. */
+    @Test
+    void featureTargetsExist() throws Exception {
+        assertNotNull(ClientCommonPacketListenerImpl.class.getMethod("handlePing", ClientboundPingPacket.class));
+        assertNotNull(ClientPacketListener.class.getMethod("handleSetTime", ClientboundSetTimePacket.class));
+        assertNotNull(ClientPacketListener.class.getMethod("handleSoundEvent", ClientboundSoundPacket.class));
+        assertNotNull(ClientPacketListener.class.getDeclaredMethod("openCommandSendConfirmationWindow", String.class, String.class, Screen.class));
+        assertNotNull(MouseHandler.class.getDeclaredMethod("onScroll", long.class, double.class, double.class));
+        assertEquals(1, Arrays.stream(ScreenEffectRenderer.class.getDeclaredMethods()).filter(m -> m.getName().equals("submitBlockSprite")).count());
+        assertEquals(1, Arrays.stream(GuiGraphicsExtractor.class.getDeclaredMethods()).filter(m -> m.getName().equals("tooltip")).count());
+    }
+
+    @Test
+    void featureCallsExist() throws Exception {
+        assertCalls(ToggleKeyMapping.class, "setDown", "java/util/function/BooleanSupplier", "getAsBoolean");
+        assertCalls(ToggleKeyMapping.class, "release", "java/util/function/BooleanSupplier", "getAsBoolean");
+        assertCalls(ToggleKeyMapping.class, "shouldSetOnIngameFocus", "java/util/function/BooleanSupplier", "getAsBoolean");
+        assertCalls(Player.class, "getDestroySpeed", "net/minecraft/world/entity/player/Player", "hasEffect");
+        assertNotNull(Player.class.getMethod("getProjectile", ItemStack.class));
+        assertCalls(LavaFogEnvironment.class, "setupFog", "net/minecraft/world/entity/Entity", "isSpectator");
+        assertCalls(PowderedSnowFogEnvironment.class, "setupFog", "net/minecraft/world/entity/Entity", "isSpectator");
+        assertCalls(GuiGraphicsExtractor.class, "tooltip",
+                "net/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner", "positionTooltip");
+        assertCalls(ServerNameResolver.class, "resolveAddress", "net/minecraft/client/multiplayer/resolver/ServerAddressResolver", "resolve");
+    }
+
+    private static void assertCalls(Class<?> owner, String method, String callOwner, String callName) throws Exception {
+        ClassNode node = new ClassNode();
+        try (InputStream in = owner.getResourceAsStream("/" + owner.getName().replace('.', '/') + ".class")) {
+            new ClassReader(in).accept(node, 0);
+        }
+        boolean found = node.methods.stream().filter(m -> m.name.equals(method))
+                .flatMap(m -> Arrays.stream(m.instructions.toArray()))
+                .anyMatch(i -> i instanceof MethodInsnNode c && c.owner.equals(callOwner) && c.name.equals(callName));
+        assertTrue(found, owner.getSimpleName() + "." + method + " calls " + callName);
     }
 }

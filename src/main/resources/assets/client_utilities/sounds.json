@@ -1,0 +1,8 @@
+{
+  "rng_drop": {
+    "category": "ui",
+    "sounds": [
+      { "name": "minecraft:ui/toast/challenge_complete", "stream": true }
+    ]
+  }
+}
