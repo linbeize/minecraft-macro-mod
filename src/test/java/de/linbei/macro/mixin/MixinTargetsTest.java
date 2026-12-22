@@ -46,6 +46,8 @@ class MixinTargetsTest {
     void packCacheTargetsExist() throws Exception {
         assertNotNull(ServerPackManager.class.getMethod("pushPack", UUID.class, URL.class, HashCode.class));
         assertNotNull(ServerPackManager.class.getMethod("popAll"));
+        assertNotNull(ServerPackManager.class.getMethod("popPack", UUID.class));
+        assertNotNull(DownloadedPackSource.class.getMethod("popPack", UUID.class));
         assertNotNull(DownloadedPackSource.class.getMethod("popAll"));
         assertNotNull(DownloadedPackSource.class.getMethod("cleanupAfterDisconnect"));
     }

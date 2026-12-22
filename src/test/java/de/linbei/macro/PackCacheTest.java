@@ -209,6 +209,29 @@ class PackCacheTest {
     }
 
     @Test
+    void removedByIdThenSentAgainDoesNotReload() throws Exception {
+        join("s", A, HA);
+        reloads.clear();
+        assertTrue(cache.pop(manager, A));
+        join("s");
+        assertTrue(push(A, HA));
+        settle();
+        assertTrue(reloads.isEmpty());
+        assertFalse(cache.pop(manager, C), "unknown pack: left to vanilla");
+    }
+
+    @Test
+    void removedByIdThenOtherPackReplacesIt() throws Exception {
+        join("s", A, HA);
+        cache.pop(manager, A);
+        push(C, HC);
+        now += PackCache.SETTLE_MS;
+        cache.tick(manager, true);
+        settle();
+        assertEquals(List.of(C), reloads.getLast());
+    }
+
+    @Test
     void clearWhileSwitchingDoesNotReload() throws Exception {
         join("s", A, HA);
         reloads.clear();

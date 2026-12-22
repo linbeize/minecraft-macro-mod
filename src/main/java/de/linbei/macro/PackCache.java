@@ -116,9 +116,9 @@ public final class PackCache {
         return true;
     }
 
-    /** Mixin: the server removes one pack; vanilla does that, this only leaves a trace in the log. */
-    public static void onPop(UUID id) {
-        if (enabled()) log("server removed pack {}", id);
+    /** Mixin: the server asked to drop one pack. True = handled here. */
+    public static boolean onPop(ServerPackManager manager, UUID id) {
+        return enabled() && INSTANCE.pop(manager, id);
     }
 
     /** Mixin: the server sent a pack. True = it is already loaded, nothing left to do. */
@@ -149,6 +149,15 @@ public final class PackCache {
         keepLoaded(manager);
         if (host != null) keptHost = host;
         log("server cleared all packs, keeping {} loaded", kept.size());
+    }
+
+    /** The same for a single pack. False: not a loaded pack, vanilla deals with it. */
+    boolean pop(ServerPackManager manager, UUID id) {
+        if (manager.packs.stream().noneMatch(p -> p.id.equals(id) && isLoaded(p))) return false;
+        kept.add(id);
+        if (host != null) keptHost = host;
+        log("server removed pack {}, keeping it loaded", id);
+        return true;
     }
 
     boolean push(ServerPackManager manager, UUID id, HashCode hash) {

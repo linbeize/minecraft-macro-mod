@@ -7,8 +7,6 @@ import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.resources.server.ServerPackManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
@@ -22,9 +20,10 @@ public abstract class DownloadedPackSourceMixin {
         if (!PackCache.onDisconnect(manager)) original.call(manager);
     }
 
-    @Inject(method = "popPack", at = @At("HEAD"))
-    private void macroMod$logPop(UUID id, CallbackInfo ci) {
-        PackCache.onPop(id);
+    @WrapOperation(method = "popPack", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/resources/server/ServerPackManager;popPack(Ljava/util/UUID;)V"))
+    private void macroMod$delayPop(ServerPackManager manager, UUID id, Operation<Void> original) {
+        if (!PackCache.onPop(manager, id)) original.call(manager, id);
     }
 
     @WrapOperation(method = "popAll", at = @At(value = "INVOKE", target = POP_ALL))
