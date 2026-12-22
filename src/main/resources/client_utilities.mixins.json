@@ -14,6 +14,7 @@
     "DownloadedPackSourceMixin",
     "ServerTickMixin",
     "GamePacketsMixin",
+    "ContainerSlotMixin",
     "FluidFogMixin",
     "SuffocationOverlayMixin",
     "TooltipPositionMixin",

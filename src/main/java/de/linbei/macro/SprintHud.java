@@ -2,7 +2,7 @@ package de.linbei.macro;
 
 import de.linbei.macro.compat.Compat;
 import de.linbei.macro.gui.HudEditScreen;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import de.linbei.macro.gui.Overlays;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -59,7 +58,7 @@ public final class SprintHud {
     private SprintHud() {}
 
     public static void register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MacroModClient.MOD_ID, "sprint_display"),
+        Overlays.add("sprint_display",
                 (graphics, deltaTracker) -> {
                     Minecraft mc = Minecraft.getInstance();
                     // The position editor draws its own copy.

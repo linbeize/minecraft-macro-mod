@@ -1,18 +1,17 @@
 package de.linbei.macro;
 
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import de.linbei.macro.gui.Overlays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 /** Small status line in the top-left corner while a macro is running or paused. */
 public final class MacroHud {
     private MacroHud() {}
 
     public static void register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MacroModClient.MOD_ID, "status"),
+        Overlays.add("status",
                 (graphics, deltaTracker) -> extract(graphics));
     }
 

@@ -10,7 +10,7 @@ import de.linbei.macro.MacroModClient;
 import de.linbei.macro.gui.Draw;
 import de.linbei.macro.online.Online;
 import de.linbei.macro.online.XsdChat;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import de.linbei.macro.gui.Overlays;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
@@ -21,7 +21,6 @@ import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -78,7 +77,7 @@ final class SpeedDial {
                 ScreenEvents.remove(screen).register(s -> scan(cs.getMenu().getContainer()));
             }
         });
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MacroModClient.MOD_ID, "speed_dial"),
+        Overlays.add("speed_dial",
                 (g, delta) -> draw(g, Minecraft.getInstance()));
     }
 

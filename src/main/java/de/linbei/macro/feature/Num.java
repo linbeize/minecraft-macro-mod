@@ -19,7 +19,13 @@ public enum Num {
     TOOLTIP_WHEEL_STEP(10, 1, 50, 1),
     TOOLTIP_KEY_STEP(5, 1, 50, 1),
     /** Percent of the remaining way per frame (at 60 FPS); 100 = no animation. */
-    TOOLTIP_SMOOTHNESS(25, 5, 100, 5);
+    TOOLTIP_SMOOTHNESS(25, 5, 100, 5),
+    BEAM_RED(85, 0, 255, 5),
+    BEAM_GREEN(190, 0, 255, 5),
+    BEAM_BLUE(245, 0, 255, 5),
+    BEAM_WIDTH(4, 1, 12, 1),
+    /** Ticks. */
+    BEAM_DURATION(40, 5, 100, 5);
 
     public final int def;
     public final int min;

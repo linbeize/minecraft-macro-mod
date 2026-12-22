@@ -1,15 +1,13 @@
 package de.linbei.macro.feature;
 
-import de.linbei.macro.MacroModClient;
 import de.linbei.macro.compat.Compat;
 import de.linbei.macro.gui.Draw;
 import de.linbei.macro.gui.HudEditScreen;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import de.linbei.macro.gui.Overlays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 
 import java.util.ArrayList;
@@ -24,7 +22,7 @@ public final class ActiveList {
     private ActiveList() {}
 
     static void register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MacroModClient.MOD_ID, "active_list"), (g, delta) -> {
+        Overlays.add("active_list", (g, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || !Feature.ACTIVE_LIST.on() || Compat.screen(mc) instanceof HudEditScreen) return;
             draw(g, mc, rows(mc));

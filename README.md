@@ -17,6 +17,8 @@
 | **疾跑 / 潜行状态显示** | 屏幕上显示疾跑、潜行、游泳状态（按住还是切换），可选“纸娃娃”小人 | 关 | 屏幕显示 |
 | **Skyblock 提醒** | 屏幕上方的小胶囊：保命道具无敌时间、Autopet、Spirit 宠物、Ragnarock、RNG 掉落、来过的大厅、服务器 TPS 等 | 开 | 提醒 |
 | **Abiphone 快速拨号** | 用方向键在小列表里选联系人直接呼叫 | 开 | Skyblock |
+| **附魔实验台助手** | Chronomatron 和 Ultrasequencer：记住顺序并标出下一个该点的格子（只显示，不代点） | 开 | Skyblock |
+| **自定义法师光束** | 地牢里法师的射线可以改颜色、粗细、时长，或用彩虹色 | 开 | Skyblock |
 | **Pickobulus 预览** | 标出技能会炸掉的范围，统计方块、玻璃和冰 | 关 | 矿洞 |
 | **物品提示滚动** | 物品说明超出屏幕时用滚轮移动 | 开 | 画面与操作 |
 | **聊天工具** | 右键复制整条消息；聊天记录从 100 条扩到 50000 条 | 开 | 队伍与聊天 |
@@ -120,6 +122,10 @@ Pickobulus 预览、天数和物品提示的按键默认没有设置，可以在
 | Pickobulus 预览 | 拿着有这个技能的镐子时（默认关闭，在“矿洞”页打开） |
 
 **Abiphone 快速拨号**：先打开一次 Abiphone，联系人会记到 `config/macro_mod/contacts.json`。之后按 `→` 打开列表，`↑↓` 选择，`→` 呼叫，`Enter` 收藏，`←` 返回；10 秒不操作自动收起。
+
+**附魔实验台助手**：Chronomatron 和 Ultrasequencer 演示时自动记住顺序，轮到你时绿色是现在该点的，黄色是再下一个，数字是第几步。只做标记，点击全部由你自己完成；Ghostify 会把点错的位置自动改对，这里没有这样做。
+
+**自定义法师光束**：在地牢里把法师的射线画成一条线，可以调颜色（红绿蓝）、粗细、显示时长、逐渐消失和彩虹色，还能隐藏原来的烟花粒子和引导羊。在“Skyblock”页点“预览”可以随时看效果。功能参考 [NoammAddons](https://github.com/Noamm9/NoammAddons) 的 Mage Beam，同样是自己实现。
 
 Ghostify 里会替你操作或改变判定的功能（自动打赏、幽灵镐、零延迟 Dungeonbreaker、长按物品改为切换、短弓不拉弓）**没有收录**：它们可能违反 Hypixel 规则。
 
@@ -270,7 +276,7 @@ Ghostify 里会替你操作或改变判定的功能（自动打赏、幽灵镐�
 - **[Skydiao](https://github.com/SuperShadiao/skydiao)**（MIT，Super_Shadiao）：XSDChat 聊天协议、冰洞分享、隔墙方框的渲染写法，都是从它移植 / 改写的。实时聊天连接的是它作者运营的 XSDChat 服务器
 - **[SkyHanni](https://github.com/hannibal002/SkyHanni)**（LGPL-2.1）：队伍聊天指令的行为参考，按行为自己实现，没有复制代码
 - **[Toggle Sprint Display](https://modrinth.com/mod/toggle-sprint-display)**（Aeltumn，LGPL-3.0）：疾跑 / 潜行状态显示的行为参考，同样是自己实现
-- **[Ghostify](https://github.com/layou233/Ghostify)**（layou233）、**[Tooltip Scroll](https://modrinth.com/mod/tooltip-scroll)**（Provismet）、**[Fast IP Ping](https://modrinth.com/mod/fast-ip-ping)**（Fallen_Breath）：Skyblock 提醒和辅助、物品提示滚动、IP 服务器刷新的行为参考，同样是自己实现
+- **[Ghostify](https://github.com/layou233/Ghostify)**（layou233）、**[NoammAddons](https://github.com/Noamm9/NoammAddons)**（Noamm9）、**[Tooltip Scroll](https://modrinth.com/mod/tooltip-scroll)**（Provismet）、**[Fast IP Ping](https://modrinth.com/mod/fast-ip-ping)**（Fallen_Breath）：Skyblock 提醒和辅助、法师光束、物品提示滚动、IP 服务器刷新的行为参考，同样是自己实现
 - **[api.soopy.dev](https://api.soopy.dev/skyblock/chevents/get)**：矿洞事件的数据来源
 
 第三方的许可文本和详细说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。本项目自己的代码暂时没有指定开源许可证。

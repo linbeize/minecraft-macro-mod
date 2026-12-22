@@ -2,14 +2,13 @@ package de.linbei.macro;
 
 import de.linbei.macro.compat.Compat;
 import de.linbei.macro.gui.HudEditScreen;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import de.linbei.macro.gui.Overlays;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +24,7 @@ public final class ChEventsHud {
     private ChEventsHud() {}
 
     public static void register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MacroModClient.MOD_ID, "ch_events"),
+        Overlays.add("ch_events",
                 (graphics, deltaTracker) -> {
                     Minecraft mc = Minecraft.getInstance();
                     // The position editor draws its own copy (the HUD would sit under the screen).

@@ -47,7 +47,8 @@ SOFTWARE.
 | [Toggle Sprint Display](https://modrinth.com/mod/toggle-sprint-display)（Aeltumn） | LGPL-3.0 | 疾跑 / 潜行 / 游泳状态显示的行为和设置项；通过反汇编核对过文字样式与显示条件 |
 | [Who am I?](https://modrinth.com/mod/whoami)（Foksha） | 元数据写 MIT，附带的许可文件是 MPL-2.0 | 显示自己的名字；通过反汇编看了它改的是哪一处判断 |
 | [ResourcePackCached](https://modrinth.com/mod/resourcepackcached)（Furq） | GPL-3.0 | 重进服务器时不重新加载资源包；通过反汇编了解行为，按原版类的流程重新设计实现 |
-| [Ghostify](https://github.com/layou233/Ghostify)（layou233） | PolyForm Shield 1.0.0 | Skyblock 提醒、计时、快速拨号和画面补丁的行为。它的许可证限制用于竞争产品，因此没有使用它的代码、图片、字体或声音；只读过源码来了解行为（触发的聊天内容、时长、物品 ID） |
+| [Ghostify](https://github.com/layou233/Ghostify)（layou233） | PolyForm Shield 1.0.0 | Skyblock 提醒、计时、快速拨号、附魔实验台和画面补丁的行为。它的许可证限制用于竞争产品，因此没有使用它的代码、图片、字体或声音；只读过源码来了解行为（触发的聊天内容、时长、物品 ID） |
+| [NoammAddons](https://github.com/Noamm9/NoammAddons)（Noamm9） | GPL-3.0 | 自定义法师光束（Mage Beam）的行为和设置项 |
 | [Tooltip Scroll](https://modrinth.com/mod/tooltip-scroll)（Provismet） | MIT | 用滚轮和按键移动物品提示的行为和设置项 |
 | [Fast IP Ping](https://modrinth.com/mod/fast-ip-ping)（Fallen_Breath） | LGPL-3.0 | 用 IP 连接时跳过反向域名查询的做法 |
 
