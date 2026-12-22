@@ -1,0 +1,24 @@
+classTweaker v1 official
+
+# PackCache: keep / re-claim server resource packs that are already loaded.
+accessible class net/minecraft/client/resources/server/ServerPackManager$ServerPackData
+accessible method net/minecraft/client/resources/server/ServerPackManager$ServerPackData <init> (Ljava/util/UUID;Ljava/net/URL;Lcom/google/common/hash/HashCode;)V
+accessible field net/minecraft/client/resources/server/ServerPackManager$ServerPackData id Ljava/util/UUID;
+accessible field net/minecraft/client/resources/server/ServerPackManager$ServerPackData hash Lcom/google/common/hash/HashCode;
+accessible field net/minecraft/client/resources/server/ServerPackManager$ServerPackData path Ljava/nio/file/Path;
+accessible field net/minecraft/client/resources/server/ServerPackManager$ServerPackData downloadStatus Lnet/minecraft/client/resources/server/ServerPackManager$PackDownloadStatus;
+accessible field net/minecraft/client/resources/server/ServerPackManager$ServerPackData activationStatus Lnet/minecraft/client/resources/server/ServerPackManager$ActivationStatus;
+accessible field net/minecraft/client/resources/server/ServerPackManager$ServerPackData promptAccepted Z
+accessible class net/minecraft/client/resources/server/ServerPackManager$ActivationStatus
+accessible class net/minecraft/client/resources/server/ServerPackManager$PackDownloadStatus
+accessible class net/minecraft/client/resources/server/ServerPackManager$RemovalReason
+accessible field net/minecraft/client/resources/server/ServerPackManager packs Ljava/util/List;
+accessible field net/minecraft/client/resources/server/ServerPackManager packPromptStatus Lnet/minecraft/client/resources/server/ServerPackManager$PackPromptStatus;
+accessible field net/minecraft/client/resources/server/ServerPackManager packLoadFeedback Lnet/minecraft/client/resources/server/PackLoadFeedback;
+accessible method net/minecraft/client/resources/server/ServerPackManager registerForUpdate ()V
+accessible field net/minecraft/client/resources/server/DownloadedPackSource manager Lnet/minecraft/client/resources/server/ServerPackManager;
+accessible field net/minecraft/client/resources/server/DownloadedPackSource packSource Lnet/minecraft/server/packs/repository/RepositorySource;
+accessible field net/minecraft/client/resources/server/DownloadedPackSource pendingReload Lnet/minecraft/client/resources/server/PackReloadConfig$Callbacks;
+accessible method net/minecraft/client/resources/server/DownloadedPackSource loadRequestedPacks (Ljava/util/List;)Ljava/util/List;
+accessible method net/minecraft/client/resources/server/DownloadedPackSource configureSource (Ljava/util/List;)Lnet/minecraft/server/packs/repository/RepositorySource;
+accessible field net/minecraft/client/multiplayer/ClientCommonPacketListenerImpl serverData Lnet/minecraft/client/multiplayer/ServerData;

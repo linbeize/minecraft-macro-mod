@@ -30,6 +30,11 @@ public class OnlineScreen extends Screen {
         int colW = twoCols ? Math.min(W, (this.width - 30) / 2) : Math.min(W, this.width - 20);
         int leftX = twoCols ? this.width / 2 - colW - 5 : (this.width - colW) / 2;
         int rightX = twoCols ? this.width / 2 + 5 : leftX;
+        // Shrink the rows a little rather than running into the Done button on small windows.
+        int count = Online.Option.values().length;
+        int left = Online.Option.IRC.ordinal();
+        int rows = twoCols ? Math.max(left, count - left) : count;
+        int step = Math.max(14, Math.min(22, (this.height - 44 - 46 - 4) / rows));
         int y = 44;
         int rightY = 44;
         for (Online.Option o : Online.Option.values()) {
@@ -41,11 +46,11 @@ public class OnlineScreen extends Screen {
                         Online.set(o, !Online.get(o));
                         refresh();
                     })
-                    .bounds(right ? rightX : leftX, y, colW, 20)
+                    .bounds(right ? rightX : leftX, y, colW, step - 2)
                     .tooltip(Tooltip.create(Component.translatable(key + ".tooltip")))
                     .build();
             buttons.put(o, addRenderableWidget(b));
-            y += o == Online.Option.IRC ? 26 : 22;
+            y += o == Online.Option.IRC ? step + 4 : step;
         }
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose())
                 .bounds((this.width - 100) / 2, this.height - 28, 100, 20).build());

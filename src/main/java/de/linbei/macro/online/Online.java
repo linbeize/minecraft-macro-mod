@@ -73,10 +73,11 @@ public final class Online {
 
     public enum Option {
         // Left column of the settings screen: everything before IRC; right column: IRC and after.
-        CHAT_COPY(false), INFINITE_CHAT(false), UPDATE_CHECK(false),
+        CHAT_COPY(false), INFINITE_CHAT(false), UPDATE_CHECK(false), OWN_NAME(false),
         PARTY_CMDS(false), PARTY_TRANSFER(false), PARTY_DUNGEON(false), PARTY_DM_INVITE(false),
         IRC(false),
-        JOIN_TIP(true), SHAFT_RECEIVE(true), SHAFT_BROADCAST(true), SHAFT_AUTO_INVITE(true), CORPSE(false);
+        JOIN_TIP(true), SHAFT_RECEIVE(true), SHAFT_BROADCAST(true), SHAFT_AUTO_INVITE(true), CORPSE(false),
+        PACK_CACHE(false);
 
         /** Only usable while live chat (XSDChat) is on. */
         public final boolean needsIrc;
@@ -91,6 +92,8 @@ public final class Online {
         return switch (o) {
             case CHAT_COPY -> s.chatCopy;
             case UPDATE_CHECK -> s.updateCheck;
+            case OWN_NAME -> s.showOwnName;
+            case PACK_CACHE -> s.packCache;
             case PARTY_CMDS -> s.partyCommands;
             case PARTY_TRANSFER -> s.partyTransfer;
             case PARTY_DUNGEON -> s.partyDungeon;
@@ -115,6 +118,8 @@ public final class Online {
             }
             case CHAT_COPY -> s.chatCopy = on;
             case UPDATE_CHECK -> s.updateCheck = on;
+            case OWN_NAME -> s.showOwnName = on;
+            case PACK_CACHE -> s.packCache = on;
             case PARTY_CMDS -> s.partyCommands = on;
             case PARTY_TRANSFER -> s.partyTransfer = on;
             case PARTY_DUNGEON -> s.partyDungeon = on;

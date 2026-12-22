@@ -17,6 +17,7 @@
   "mixins": [
     "client_utilities.mixins.json"
   ],
+  "accessWidener": "client_utilities.classtweaker",
   "depends": {
     "fabricloader": "${min_loader}",
     "fabric-api": "*",

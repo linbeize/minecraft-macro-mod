@@ -70,6 +70,8 @@ public final class MacroSettings {
         s.sprintScale = Math.max(SprintHud.MIN_SCALE, Math.min(SprintHud.MAX_SCALE, parseInt(p.getProperty("sprintScale"), s.sprintScale)));
         s.sprintDoll = Boolean.parseBoolean(p.getProperty("sprintDoll", Boolean.toString(s.sprintDoll)));
         s.sprintDollBelow = Boolean.parseBoolean(p.getProperty("sprintDollBelow", Boolean.toString(s.sprintDollBelow)));
+        s.showOwnName = Boolean.parseBoolean(p.getProperty("showOwnName", Boolean.toString(s.showOwnName)));
+        s.packCache = Boolean.parseBoolean(p.getProperty("packCache", Boolean.toString(s.packCache)));
         s.partyIgnored = p.getProperty("partyIgnored", s.partyIgnored);
         return s;
     }
@@ -111,6 +113,8 @@ public final class MacroSettings {
             p.setProperty("sprintScale", Integer.toString(s.sprintScale));
             p.setProperty("sprintDoll", Boolean.toString(s.sprintDoll));
             p.setProperty("sprintDollBelow", Boolean.toString(s.sprintDollBelow));
+            p.setProperty("showOwnName", Boolean.toString(s.showOwnName));
+            p.setProperty("packCache", Boolean.toString(s.packCache));
             p.setProperty("partyIgnored", s.partyIgnored);
             if (s.lastScript != null) p.setProperty("lastScript", s.lastScript);
             try (OutputStream out = Files.newOutputStream(FILE)) {
@@ -183,6 +187,10 @@ public final class MacroSettings {
         public int sprintScale = 100;
         public boolean sprintDoll = false;
         public boolean sprintDollBelow = false;
+        /** Your own name tag in third person and in the inventory. */
+        public boolean showOwnName = true;
+        /** Keep server resource packs loaded between sessions (see PackCache). */
+        public boolean packCache = true;
         /** Space-separated players whose party chat commands are ignored. */
         public String partyIgnored = "";
     }

@@ -297,5 +297,10 @@
   "macro_mod.pc.verifying": "[队伍指令] %s 请求执行，正在用 /p list 确认你是不是队长…",
   "macro_mod.pc.not_leader": "[队伍指令] 你不是队长，已忽略 %s 的指令",
   "macro_mod.pc.no_party": "[队伍指令] 你不在队伍里，已忽略 %s 的指令",
-  "macro_mod.pc.verify_timeout": "[队伍指令] 没能确认队长，已忽略 %s 的指令"
+  "macro_mod.pc.verify_timeout": "[队伍指令] 没能确认队长，已忽略 %s 的指令",
+
+  "macro_mod.online.own_name": "显示自己的名字：%s",
+  "macro_mod.online.own_name.tooltip": "第三人称视角和背包界面里，自己头上也显示名字",
+  "macro_mod.online.pack_cache": "缓存服务器资源包：%s",
+  "macro_mod.online.pack_cache.tooltip": "离开服务器后保留已加载的资源包，重进同一个服务器时不用再加载一遍；上次服务器的资源包也会在启动游戏时一起加载。换到别的服务器会自动卸掉。装了 ResourcePackCached 时由它负责"
 }

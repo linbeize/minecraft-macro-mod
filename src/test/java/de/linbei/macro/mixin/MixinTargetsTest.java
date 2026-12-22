@@ -1,15 +1,23 @@
 package de.linbei.macro.mixin;
 
+import com.google.common.hash.HashCode;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.resources.server.DownloadedPackSource;
+import net.minecraft.client.resources.server.ServerPackManager;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.junit.jupiter.api.Test;
 
+import java.net.URL;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -26,6 +34,20 @@ class MixinTargetsTest {
     @Test
     void pongTargetExists() throws Exception {
         assertNotNull(ClientPacketListener.class.getMethod("handlePongResponse", ClientboundPongResponsePacket.class));
+    }
+
+    @Test
+    void ownNameTargetExists() throws Exception {
+        assertEquals(boolean.class, LivingEntityRenderer.class.getDeclaredMethod("shouldShowName", LivingEntity.class, double.class).getReturnType());
+        assertEquals(Entity.class, Minecraft.class.getMethod("getCameraEntity").getReturnType());
+    }
+
+    @Test
+    void packCacheTargetsExist() throws Exception {
+        assertNotNull(ServerPackManager.class.getMethod("pushPack", UUID.class, URL.class, HashCode.class));
+        assertNotNull(ServerPackManager.class.getMethod("popAll"));
+        assertNotNull(DownloadedPackSource.class.getMethod("popAll"));
+        assertNotNull(DownloadedPackSource.class.getMethod("cleanupAfterDisconnect"));
     }
 
     @Test

@@ -39,12 +39,14 @@ SOFTWARE.
 
 ## 只参考了功能，没有复制代码
 
-这些项目的协议是 LGPL，本项目是照着它们的**行为**自己实现的，没有复制它们的代码：
+本项目是照着下面这些项目的**行为**自己实现的，没有复制它们的代码：
 
 | 项目 | 许可 | 参考的内容 |
 | --- | --- | --- |
 | [SkyHanni](https://github.com/hannibal002/SkyHanni) | LGPL-2.1 | 队伍聊天指令（`!warp`、`!allinv`、`!pt`、`!ping`、`!tps`）的行为 |
 | [Toggle Sprint Display](https://modrinth.com/mod/toggle-sprint-display)（Aeltumn） | LGPL-3.0 | 疾跑 / 潜行 / 游泳状态显示的行为和设置项；通过反汇编核对过文字样式与显示条件 |
+| [Who am I?](https://modrinth.com/mod/whoami)（Foksha） | 元数据写 MIT，附带的许可文件是 MPL-2.0 | 显示自己的名字；通过反汇编看了它改的是哪一处判断 |
+| [ResourcePackCached](https://modrinth.com/mod/resourcepackcached)（Furq） | GPL-3.0 | 重进服务器时不重新加载资源包；通过反汇编了解行为，按原版类的流程重新设计实现 |
 
 ## 使用的外部服务
 
