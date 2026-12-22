@@ -27,6 +27,12 @@ public enum Feature {
     DAY_VIEWER(false, ACTIVE_LIST),
     // ---- Hypixel helpers
     SPEED_DIAL(true),
+    EXPERIMENTS(true),
+    MAGE_BEAM(true),
+    MAGE_BEAM_FADE(true, MAGE_BEAM),
+    MAGE_BEAM_RAINBOW(false, MAGE_BEAM),
+    MAGE_BEAM_NO_PARTICLES(true, MAGE_BEAM),
+    MAGE_BEAM_NO_SHEEP(true, MAGE_BEAM),
     // ---- controls and picture
     GOON_BLOCKER(false),
     SPECTATOR_FOG(true),

@@ -13,6 +13,7 @@ import de.linbei.macro.compat.Compat;
 import de.linbei.macro.feature.Feature;
 import de.linbei.macro.feature.Features;
 import de.linbei.macro.feature.Keys;
+import de.linbei.macro.feature.MageBeam;
 import de.linbei.macro.feature.Num;
 import de.linbei.macro.online.Online;
 import net.fabricmc.loader.api.FabricLoader;
@@ -32,6 +33,7 @@ import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 
 /**
  * The main screen (/linbei or F6): pages on the left, the switches of the page on the right, and
@@ -162,7 +164,31 @@ public final class LinbeiScreen extends Screen {
             }
             case SKYBLOCK -> {
                 r.add(Rows.feature(Feature.SPEED_DIAL));
+                r.add(Rows.feature(Feature.EXPERIMENTS));
                 r.add(Rows.feature(Feature.GOON_BLOCKER));
+                r.add(new Rows.Header("macro_mod.gui2.beam"));
+                r.add(Rows.feature(Feature.MAGE_BEAM));
+                BooleanSupplier beam = Feature.MAGE_BEAM::on;
+                Component beamName = tr(Feature.MAGE_BEAM.titleKey());
+                BooleanSupplier ownColor = () -> Feature.MAGE_BEAM.on() && !Feature.MAGE_BEAM_RAINBOW.on();
+                Rows.Row show = new Rows.Action(tr("macro_mod.gui2.beam_preview"), tr("macro_mod.gui2.beam_preview.desc"), () -> tr("macro_mod.gui2.show"), () -> {
+                    open(null);
+                    MageBeam.preview();
+                }).needs(() -> this.minecraft.player != null, tr("macro_mod.gui2.in_world"));
+                show.keywords = "mage_beam";
+                r.add(show);
+                r.add(Rows.feature(Feature.MAGE_BEAM_RAINBOW));
+                Rows.Row swatch = new Rows.Swatch(tr("macro_mod.gui2.beam_color"), MageBeam::color).under(ownColor, tr("macro_mod.gui2.beam_own_color"));
+                swatch.keywords = "mage_beam";
+                r.add(swatch);
+                for (Num n : List.of(Num.BEAM_RED, Num.BEAM_GREEN, Num.BEAM_BLUE)) {
+                    r.add(Rows.number(n, "").under(ownColor, tr("macro_mod.gui2.beam_own_color")));
+                }
+                r.add(Rows.number(Num.BEAM_WIDTH, "").under(beam, beamName));
+                r.add(Rows.number(Num.BEAM_DURATION, "t").under(beam, beamName));
+                r.add(Rows.feature(Feature.MAGE_BEAM_FADE));
+                r.add(Rows.feature(Feature.MAGE_BEAM_NO_PARTICLES));
+                r.add(Rows.feature(Feature.MAGE_BEAM_NO_SHEEP));
                 r.add(new Rows.Header("macro_mod.gui2.dial_keys"));
                 for (KeyMapping k : List.of(Keys.dialRight, Keys.dialLeft, Keys.dialUp, Keys.dialDown, Keys.dialPageUp, Keys.dialPageDown, Keys.dialStar)) {
                     r.add(Rows.key(k));

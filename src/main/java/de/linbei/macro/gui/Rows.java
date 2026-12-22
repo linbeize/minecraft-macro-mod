@@ -238,6 +238,30 @@ final class Rows {
         }
     }
 
+    /** Shows the colour chosen with the sliders below it. */
+    static final class Swatch extends Row {
+        private static final int W = 70;
+        private final IntSupplier color;
+
+        Swatch(Component title, IntSupplier color) {
+            super(title, null);
+            this.color = color;
+        }
+
+        @Override int controlWidth(Font font) { return W + 50; }
+
+        @Override
+        void control(GuiGraphicsExtractor g, Font font, int right, int cy, boolean hovered) {
+            boolean usable = enabled.getAsBoolean();
+            int c = color.getAsInt();
+            Draw.round(g, right - W, cy - 6, W, 12, 4, usable ? c : Draw.alpha(c, 0.4f));
+            String hex = String.format("#%06X", c & 0xFFFFFF);
+            g.text(font, hex, right - W - 6 - font.width(hex), cy - 4, usable ? Draw.TEXT : Draw.FAINT, false);
+        }
+
+        @Override void click(double fromRight) {}
+    }
+
     // ------------------------------------------------------------------ shortcuts for the common cases
 
     static Toggle feature(Feature f) {

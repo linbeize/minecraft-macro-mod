@@ -1,15 +1,13 @@
 package de.linbei.macro.feature;
 
-import de.linbei.macro.MacroModClient;
 import de.linbei.macro.compat.Compat;
 import de.linbei.macro.gui.Draw;
 import de.linbei.macro.gui.HudEditScreen;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import de.linbei.macro.gui.Overlays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 /** Rounded pill near the top of the screen that grows and shrinks around the current notice. */
 public final class NoticeHud {
@@ -22,7 +20,7 @@ public final class NoticeHud {
     private NoticeHud() {}
 
     static void register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MacroModClient.MOD_ID, "notice"), (g, delta) -> {
+        Overlays.add("notice", (g, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || Compat.screen(mc) instanceof HudEditScreen) return;
             draw(g, mc.font, Notices.current(System.currentTimeMillis()));

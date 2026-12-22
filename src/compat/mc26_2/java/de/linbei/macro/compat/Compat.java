@@ -26,4 +26,9 @@ public final class Compat {
     public static int guiTicks(Minecraft mc) {
         return mc.gui.hud.getGuiTicks();
     }
+
+    /** The packet became a record in 26.3. */
+    public static boolean onParticle(net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket packet) {
+        return de.linbei.macro.feature.MageBeam.onParticle(packet.getParticle(), packet.getX(), packet.getY(), packet.getZ());
+    }
 }

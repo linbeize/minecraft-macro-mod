@@ -33,6 +33,7 @@ import java.util.Map;
  * Hypixel notices and small helpers. The set of features follows Ghostify by layou233
  * (https://github.com/layou233/Ghostify); its licence does not allow reuse, so this is an own
  * implementation written from the behaviour and contains none of its code or assets.
+ * The mage beam follows NoammAddons (https://github.com/Noamm9/NoammAddons) in the same way.
  */
 public final class Features {
     private static final long TPS_AFTER_JOIN_MS = 8_000;
@@ -54,6 +55,7 @@ public final class Features {
         NoticeHud.register();
         ActiveList.register();
         SpeedDial.init();
+        ExperimentHelper.init();
         Notices.addSource(LifeSavers::notice);
         Notices.addSource(Features::tpsNotice);
         Notices.addSource(Pickobulus::notice);
@@ -72,7 +74,7 @@ public final class Features {
 
     /** Features that need to know the SkyBlock area (read from the tab list, nothing is sent). */
     public static boolean needArea() {
-        return Feature.GOON_BLOCKER.on();
+        return Feature.GOON_BLOCKER.on() || Feature.MAGE_BEAM.on();
     }
 
     // ================================================================== tick
@@ -84,6 +86,7 @@ public final class Features {
             joinedAt = now;
             ServerTps.INSTANCE.reset();
             Pickobulus.onWorldChanged();
+            MageBeam.clear();
             if (mc.level == null) {
                 Notices.clear();
                 LifeSavers.reset();
@@ -92,6 +95,7 @@ public final class Features {
         while (Keys.dayViewer.consumeClick()) flip(Feature.DAY_VIEWER);
         while (Keys.pickobulus.consumeClick()) flip(Feature.PICKOBULUS);
         Pickobulus.tick(mc);
+        MageBeam.tick();
         SpeedDial.tick(mc);
         LifeSavers.tick(now);
     }
