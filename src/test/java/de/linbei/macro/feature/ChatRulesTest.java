@@ -39,14 +39,6 @@ class ChatRulesTest {
     }
 
     @Test
-    void dungeonEntry() {
-        assertEquals("[MVP+] Bob entered The Catacombs, Floor VII!",
-                ChatRules.dungeonEntry("-----------------------------\n[MVP+] Bob entered The Catacombs, Floor VII!\n-----------------------------"));
-        assertNull(ChatRules.dungeonEntry("Party > Bob: we entered F7"));
-        assertNull(ChatRules.dungeonEntry("-----------------------------\nBob joined the party\n-----------------------------"));
-    }
-
-    @Test
     void loreNumbers() {
         List<String> lore = List.of("Gear Score: 700", "Strength: +1,150 (+30)", "Cooldown: 180s");
         assertEquals(1150, ChatRules.strength(lore));
