@@ -20,14 +20,12 @@ public enum Feature {
     FORAGING(true),
     LOBBY_HISTORY(true),
     SERVER_TPS(true),
-    DUNGEON_ENTRY(true),
     PICKOBULUS(false),
     // ---- HUD
     ACTIVE_LIST(true),
     DAY_VIEWER(false, ACTIVE_LIST),
     // ---- Hypixel helpers
     SPEED_DIAL(true),
-    EXPERIMENTS(true),
     MAGE_BEAM(true),
     MAGE_BEAM_FADE(true, MAGE_BEAM),
     MAGE_BEAM_RAINBOW(false, MAGE_BEAM),

@@ -61,16 +61,6 @@ final class ChatRules {
         return id;
     }
 
-    /** The middle of a boxed "----- X entered Y! -----" announcement, or null. */
-    static String dungeonEntry(String message) {
-        String t = message.trim();
-        if (!t.startsWith("-") || !t.endsWith("-") || !t.contains(" entered ")) return null;
-        for (String line : t.split("\n")) {
-            if (line.contains(" entered ")) return line.replaceAll("^-+|-+$", "").trim();
-        }
-        return null;
-    }
-
     /** Seconds from "Your Pickaxe ability is on cooldown for 12s.", or -1. */
     static int pickaxeCooldown(String line) {
         Matcher m = PICK_COOLDOWN.matcher(line);

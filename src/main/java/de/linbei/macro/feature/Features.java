@@ -55,7 +55,6 @@ public final class Features {
         NoticeHud.register();
         ActiveList.register();
         SpeedDial.init();
-        ExperimentHelper.init();
         Notices.addSource(LifeSavers::notice);
         Notices.addSource(Features::tpsNotice);
         Notices.addSource(Pickobulus::notice);
@@ -109,11 +108,6 @@ public final class Features {
     // ================================================================== chat
 
     private static void onChat(Minecraft mc, String text) {
-        String entry = ChatRules.dungeonEntry(text);
-        if (entry != null) {
-            if (Feature.DUNGEON_ENTRY.on() && !mc.isWindowActive()) DesktopNotifier.show("Linbei Mod", entry);
-            return;
-        }
         String line = text.trim();
         Pickobulus.onChat(line);
 

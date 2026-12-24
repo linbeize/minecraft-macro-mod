@@ -164,7 +164,6 @@ public final class LinbeiScreen extends Screen {
             }
             case SKYBLOCK -> {
                 r.add(Rows.feature(Feature.SPEED_DIAL));
-                r.add(Rows.feature(Feature.EXPERIMENTS));
                 r.add(Rows.feature(Feature.GOON_BLOCKER));
                 r.add(new Rows.Header("macro_mod.gui2.beam"));
                 r.add(Rows.feature(Feature.MAGE_BEAM));
@@ -210,7 +209,7 @@ public final class LinbeiScreen extends Screen {
             }
             case NOTICE -> {
                 for (Feature f : List.of(Feature.LIFE_SAVER, Feature.SPIRIT_PET, Feature.AUTOPET, Feature.RAGNAROCK, Feature.RNG_DROP,
-                        Feature.RNG_SOUND, Feature.SERVER_TPS, Feature.LOBBY_HISTORY, Feature.FORAGING, Feature.DUNGEON_ENTRY)) {
+                        Feature.RNG_SOUND, Feature.SERVER_TPS, Feature.LOBBY_HISTORY, Feature.FORAGING)) {
                     r.add(Rows.feature(f));
                 }
                 r.add(Rows.number(Num.NOTICE_SCALE, "%"));

@@ -16,7 +16,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.resolver.ServerNameResolver;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
@@ -30,8 +29,6 @@ import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
-import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -90,8 +87,6 @@ class MixinTargetsTest {
         assertNotNull(ClientPacketListener.class.getDeclaredMethod("openCommandSendConfirmationWindow", String.class, String.class, Screen.class));
         assertNotNull(ClientPacketListener.class.getMethod("handleParticleEvent", ClientboundLevelParticlesPacket.class));
         assertNotNull(ClientPacketListener.class.getMethod("handleAddEntity", ClientboundAddEntityPacket.class));
-        assertNotNull(AbstractContainerScreen.class.getDeclaredMethod("extractSlot", GuiGraphicsExtractor.class, Slot.class, int.class, int.class));
-        assertNotNull(AbstractContainerScreen.class.getDeclaredMethod("slotClicked", Slot.class, int.class, int.class, ContainerInput.class));
         assertNotNull(MouseHandler.class.getDeclaredMethod("onScroll", long.class, double.class, double.class));
         assertEquals(1, Arrays.stream(ScreenEffectRenderer.class.getDeclaredMethods()).filter(m -> m.getName().equals("submitBlockSprite")).count());
         assertEquals(1, Arrays.stream(GuiGraphicsExtractor.class.getDeclaredMethods()).filter(m -> m.getName().equals("tooltip")).count());
