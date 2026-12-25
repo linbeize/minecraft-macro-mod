@@ -23,15 +23,15 @@ public abstract class HideArmorMixin {
         if (entity != Minecraft.getInstance().player
                 && (!Feature.HIDE_ARMOR_OTHERS.on() || entity.getUUID().version() == 2)) return;
 
+        state.headEquipment = ItemStack.EMPTY;
+        // skulls and blocks are drawn separately from armor
+        state.headItem.clear();
+        state.wornHeadType = null;
+        state.wornHeadProfile = null;
+        if (Feature.HIDE_ARMOR_HEAD_ONLY.on()) return;
+
         if (!state.chestEquipment.has(DataComponents.GLIDER)) state.chestEquipment = ItemStack.EMPTY;
         state.legsEquipment = ItemStack.EMPTY;
         state.feetEquipment = ItemStack.EMPTY;
-        if (Feature.HIDE_ARMOR_HEAD.on()) {
-            state.headEquipment = ItemStack.EMPTY;
-            // skulls and blocks are drawn separately from armor
-            state.headItem.clear();
-            state.wornHeadType = null;
-            state.wornHeadProfile = null;
-        }
     }
 }
