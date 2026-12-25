@@ -240,6 +240,9 @@ public final class LinbeiScreen extends Screen {
                 r.add(online(Online.Option.OWN_NAME));
                 r.add(Rows.feature(Feature.SPECTATOR_FOG));
                 r.add(Rows.feature(Feature.NO_SUFFOCATION));
+                r.add(Rows.feature(Feature.HIDE_ARMOR));
+                r.add(Rows.feature(Feature.HIDE_ARMOR_HEAD));
+                r.add(Rows.feature(Feature.HIDE_ARMOR_OTHERS));
                 r.add(Rows.feature(Feature.NO_COMMAND_CONFIRM));
                 r.add(Rows.feature(Feature.GUI_BLUR));
                 r.add(new Rows.Header("macro_mod.gui2.tooltip"));

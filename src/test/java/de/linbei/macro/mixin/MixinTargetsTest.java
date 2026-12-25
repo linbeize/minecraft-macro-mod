@@ -11,6 +11,9 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.resources.server.ServerPackManager;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.MouseHandler;
@@ -58,6 +61,13 @@ class MixinTargetsTest {
     void ownNameTargetExists() throws Exception {
         assertEquals(boolean.class, LivingEntityRenderer.class.getDeclaredMethod("shouldShowName", LivingEntity.class, double.class).getReturnType());
         assertEquals(Entity.class, Minecraft.class.getMethod("getCameraEntity").getReturnType());
+    }
+
+    @Test
+    void hideArmorTargetExists() throws Exception {
+        assertNotNull(AvatarRenderer.class.getMethod("extractRenderState", Avatar.class, AvatarRenderState.class, float.class));
+        // the equipment must be filled in by this method, before the mixin clears it at the end
+        assertCalls(AvatarRenderer.class, "extractRenderState", "net/minecraft/client/renderer/entity/HumanoidMobRenderer", "extractHumanoidRenderState");
     }
 
     @Test
