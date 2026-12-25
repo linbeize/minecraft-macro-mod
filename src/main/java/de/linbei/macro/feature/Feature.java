@@ -36,7 +36,7 @@ public enum Feature {
     SPECTATOR_FOG(true),
     NO_SUFFOCATION(true),
     HIDE_ARMOR(false),
-    HIDE_ARMOR_HEAD(true, HIDE_ARMOR),
+    HIDE_ARMOR_HEAD_ONLY(false, HIDE_ARMOR),
     HIDE_ARMOR_OTHERS(false, HIDE_ARMOR),
     NO_COMMAND_CONFIRM(false),
     GUI_BLUR(true),
