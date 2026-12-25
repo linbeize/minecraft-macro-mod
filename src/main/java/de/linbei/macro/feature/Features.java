@@ -86,10 +86,8 @@ public final class Features {
             ServerTps.INSTANCE.reset();
             Pickobulus.onWorldChanged();
             MageBeam.clear();
-            if (mc.level == null) {
-                Notices.clear();
-                LifeSavers.reset();
-            }
+            LifeSavers.reset(); // a new server (e.g. the next dungeon run) starts without cooldowns
+            if (mc.level == null) Notices.clear();
         }
         while (Keys.dayViewer.consumeClick()) flip(Feature.DAY_VIEWER);
         while (Keys.pickobulus.consumeClick()) flip(Feature.PICKOBULUS);

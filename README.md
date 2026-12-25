@@ -111,7 +111,7 @@ Pickobulus 预览、天数和物品提示的按键默认没有设置，可以在
 
 | 提醒 | 什么时候出现 |
 | --- | --- |
-| 保命道具计时 | Bonzo 面具、Spirit 面具、凤凰宠物触发后的 3 秒无敌（按服务器 tick 计时，卡服也准）；冷却显示在右上角的功能列表里。`/linbei timer reset` 清除 |
+| 保命道具计时 | Bonzo 面具、Spirit 面具、凤凰宠物触发后的 3 秒无敌（按服务器 tick 计时，卡服也准）；冷却显示在右上角的功能列表里，换服（比如进下一把地牢）时自动清空，也可以用 `/linbei timer reset` 清除 |
 | 自动换宠物、Spirit 宠物警告 | Autopet 换宠物时；Spirit 宠物打出伤害时 |
 | Ragnarock 计时 | 施法后 10 秒，显示增加的力量 |
 | RNG 掉落 | RNG METER 重置时，附带音效。把自己的音乐放到 `config/macro_mod/rng.ogg` 就会改播它 |
