@@ -9,20 +9,15 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Sprint / sneak / swim status on the HUD, with an optional "paper doll" (a small model of your
- * character). Own implementation of the feature set of the Toggle Sprint Display mod
+ * Sprint / sneak / swim status on the HUD. Own implementation of the feature set of the Toggle Sprint Display mod
  * (https://modrinth.com/mod/toggle-sprint-display, LGPL-3.0, by Aeltumn); no code is copied.
  *
  * <p>Held vs. toggled comes from the vanilla "Toggle Sprint / Toggle Sneak" options. A state is
@@ -53,7 +48,6 @@ public final class SprintHud {
     /** 0 = verbose ("Sprint Held"), 1 = short ("Sprinting"), 2 = icon (emoji). */
     public static final int STYLE_FULL = 0, STYLE_SHORT = 1, STYLE_ICON = 2;
     public static final int MIN_SCALE = 50, MAX_SCALE = 300;
-    private static final int DOLL_W = 28, DOLL_H = 44, GAP = 3;
 
     private SprintHud() {}
 
@@ -183,36 +177,22 @@ public final class SprintHud {
         MacroSettings.Settings s = MacroModClient.settings();
         Font font = mc.font;
         List<Component> lines = lines(mc, preview);
-        boolean doll = s.sprintDoll;
-        if (lines.isEmpty() && !doll) return new int[]{0, 0, 0, 0};
+        if (lines.isEmpty()) return new int[]{0, 0, 0, 0};
 
         float scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, s.sprintScale)) / 100f;
-        int textW = 0;
-        for (Component c : lines) textW = Math.max(textW, font.width(c));
+        int boxW = 0;
+        for (Component c : lines) boxW = Math.max(boxW, font.width(c));
         int lineH = font.lineHeight; // no extra spacing, like the original
-        int textH = lines.size() * lineH;
-        int gap = doll && !lines.isEmpty() ? GAP : 0;
-        int boxW = Math.max(textW, doll ? DOLL_W : 0);
-        int boxH = textH + gap + (doll ? DOLL_H : 0);
+        int boxH = lines.size() * lineH;
 
         int bw = Math.round(boxW * scale), bh = Math.round(boxH * scale);
         int[] pos = topLeft(s.sprintAnchor, s.sprintX, s.sprintY, bw, bh, g.guiWidth(), g.guiHeight());
         int x = pos[0], y = pos[1];
 
-        int dollTop = s.sprintDollBelow ? textH + gap : 0;
-        int textTop = s.sprintDollBelow || !doll ? 0 : DOLL_H + gap;
-
-        if (doll) {
-            int dx = x + Math.round((boxW - DOLL_W) / 2f * scale);
-            int dy = y + Math.round(dollTop * scale);
-            drawDoll(g, mc, dx, dy, dx + Math.round(DOLL_W * scale), dy + Math.round(DOLL_H * scale));
-            g.nextStratum(); // text goes on top of the model
-        }
-
         g.pose().pushMatrix();
         g.pose().translate(x, y);
         g.pose().scale(scale);
-        int ty = textTop;
+        int ty = 0;
         for (Component c : lines) {
             int tx = s.sprintAnchor.right ? boxW - font.width(c) : 0;
             g.text(font, c, tx, ty, 0xFFFFFFFF, true);
@@ -221,28 +201,5 @@ public final class SprintHud {
         g.pose().popMatrix();
 
         return new int[]{x, y, bw, bh};
-    }
-
-    /** A small front view of the player, like the inventory screen's, with the real pose. */
-    private static void drawDoll(GuiGraphicsExtractor g, Minecraft mc, int x0, int y0, int x1, int y1) {
-        LocalPlayer player = mc.player;
-        if (player == null) return;
-        EntityRenderState state = mc.getEntityRenderDispatcher().getRenderer(player).createRenderState(player, 1.0f);
-        state.shadowPieces.clear();
-        state.outlineColor = 0;
-        state.nameTag = null; // no room for "show own name" here
-        float height = 1.8f;
-        if (state instanceof LivingEntityRenderState living) {
-            living.bodyRot = 180.0f; // facing the viewer
-            living.yRot = 180.0f;
-            living.xRot = 0.0f;
-            height = living.boundingBoxHeight;
-        }
-        float pixelsPerBlock = (y1 - y0) / 2.1f;
-        Vector3f translation = new Vector3f(0.0f, height / 2.0f + 0.0625f, 0.0f);
-        Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI);
-        Quaternionf camera = new Quaternionf().rotateX(0.0f);
-        rotation.mul(camera);
-        g.entity(state, pixelsPerBlock, translation, rotation, camera, x0, y0, x1, y1);
     }
 }

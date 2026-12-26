@@ -230,8 +230,6 @@ public final class LinbeiScreen extends Screen {
                         setting("sprint_sprint", null, () -> s().sprintShowSprint, saved(on -> s().sprintShowSprint = on)),
                         setting("sprint_sneak", null, () -> s().sprintShowSneak, saved(on -> s().sprintShowSneak = on)),
                         setting("sprint_swim", "macro_mod.sprint.show_swim.tooltip", () -> s().sprintShowSwim, saved(on -> s().sprintShowSwim = on)),
-                        setting("sprint_doll", "macro_mod.sprint.doll.tooltip", () -> s().sprintDoll, saved(on -> s().sprintDoll = on)),
-                        setting("sprint_doll_below", null, () -> s().sprintDollBelow, saved(on -> s().sprintDollBelow = on)),
                         new Rows.Slider(tr("macro_mod.option.sprint_scale"), null, 50, 300, 10, "%",
                                 () -> s().sprintScale, v -> s().sprintScale = v, () -> MacroSettings.save(s())));
                 sub.forEach(x -> r.add(x.under(() -> s().sprintHud, tr("macro_mod.option.sprint"))));

@@ -72,8 +72,6 @@ public final class MacroSettings {
         s.sprintX = parseInt(p.getProperty("sprintX"), s.sprintX);
         s.sprintY = parseInt(p.getProperty("sprintY"), s.sprintY);
         s.sprintScale = Math.max(SprintHud.MIN_SCALE, Math.min(SprintHud.MAX_SCALE, parseInt(p.getProperty("sprintScale"), s.sprintScale)));
-        s.sprintDoll = Boolean.parseBoolean(p.getProperty("sprintDoll", Boolean.toString(s.sprintDoll)));
-        s.sprintDollBelow = Boolean.parseBoolean(p.getProperty("sprintDollBelow", Boolean.toString(s.sprintDollBelow)));
         s.showOwnName = Boolean.parseBoolean(p.getProperty("showOwnName", Boolean.toString(s.showOwnName)));
         s.packCache = Boolean.parseBoolean(p.getProperty("packCache", Boolean.toString(s.packCache)));
         s.partyIgnored = p.getProperty("partyIgnored", s.partyIgnored);
@@ -122,8 +120,6 @@ public final class MacroSettings {
             p.setProperty("sprintX", Integer.toString(s.sprintX));
             p.setProperty("sprintY", Integer.toString(s.sprintY));
             p.setProperty("sprintScale", Integer.toString(s.sprintScale));
-            p.setProperty("sprintDoll", Boolean.toString(s.sprintDoll));
-            p.setProperty("sprintDollBelow", Boolean.toString(s.sprintDollBelow));
             p.setProperty("showOwnName", Boolean.toString(s.showOwnName));
             p.setProperty("packCache", Boolean.toString(s.packCache));
             p.setProperty("partyIgnored", s.partyIgnored);
@@ -198,8 +194,6 @@ public final class MacroSettings {
         public int sprintY = 120;
         /** Percent. */
         public int sprintScale = 100;
-        public boolean sprintDoll = false;
-        public boolean sprintDollBelow = false;
         /** Your own name tag in third person and in the inventory. */
         public boolean showOwnName = true;
         /** Keep server resource packs loaded between sessions (see PackCache). */
