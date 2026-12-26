@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  *   !allinv !allinvite    -> /p settings allinvite   (leader only, 2 s cooldown)
  *   !inv !invite &lt;name&gt;  -> /p invite &lt;name&gt;       (leader only)
  *   private message !inv  -> /p invite &lt;sender&gt;     (10 s per player)
- *   !f1-!f7 !m1-!m7 !e    -> /joininstance &lt;dungeon floor&gt; (leader only, not inside a dungeon)
+ *   !f1-!f7 !m1-!m7 !e    -> /joininstance &lt;dungeon floor&gt; (leader only, not during a run)
  *   !ping                 -> your ping in party chat (3 s cooldown)
  *   !tps                  -> server TPS in party chat (3 s cooldown)
  * </pre>
@@ -76,10 +76,10 @@ public final class PartyCommands {
     private static final Pattern FINDER_JOINED = Pattern.compile("^Party Finder > .+ joined the (?:dungeon )?group!");
     private static final Pattern PARTY_GONE = Pattern.compile(
             "^(?:.+ has disbanded the party!|You left the party\\.|You have been kicked from the party by .*"
-                    + "|The party was disbanded because .*|You are not currently in a party\\.)$");
+                    + "|The party was disbanded because .*|You are not (?:currently in a party|in a party right now)\\.)$");
     private static final Pattern NOT_LEADER = Pattern.compile("^You are not (?:this party's|the party) leader!?$");
 
-    private static final Pattern NOT_IN_PARTY = Pattern.compile("^You are not currently in a party\\.$");
+    private static final Pattern NOT_IN_PARTY = Pattern.compile("^You are not (?:currently in a party|in a party right now)\\.$");
     /** The lines /p list prints (dashes, "Party Members (3)", "Party Leader: ...", moderators, members). */
     private static final Pattern LIST_LINE = Pattern.compile("^(?:-{10,}|Party (?:Members|Leader|Moderators)\\b.*)$");
 
@@ -102,6 +102,9 @@ public final class PartyCommands {
     private static Pending pending;
     /** While set, the /p list reply is hidden from chat (we asked for it, not you). */
     private static long hideUntil;
+
+    /** The score of this dungeon run was shown: it is over, although we are still inside. */
+    private static boolean runOver;
 
     private static final long[] lastRun = new long[Action.values().length];
 
@@ -172,6 +175,7 @@ public final class PartyCommands {
 
     /** Every incoming chat line (formatting stripped). */
     static void onChat(String text, String me) {
+        if (isRunEnd(text)) runOver = true;
         trackLeader(text, me);
         resolvePending(text, me);
         if (!MacroModClient.settings().partyCommands) return;
@@ -185,6 +189,15 @@ public final class PartyCommands {
         Spec spec = match(pm.message());
         if (spec == null) return;
         handle(pm.sender(), spec, me, pm.message());
+    }
+
+    /** Last line of the score Hypixel shows at the end of a run, won or lost. */
+    static boolean isRunEnd(String text) {
+        return text.trim().equals("> EXTRA STATS <");
+    }
+
+    static void onWorldChanged() {
+        runOver = false;
     }
 
     /** Someone messaged you "!inv": invite them (creates a party if you have none). */
@@ -310,9 +323,13 @@ public final class PartyCommands {
             return;
         }
         if (spec.action() == Action.TRANSFER && !s.partyTransfer) return;
-        // Not while you are already inside a dungeon run.
-        if (spec.action() == Action.DUNGEON && (!s.partyDungeon || HypixelLocation.inDungeon())) return;
         if (spec.action() == Action.DUNGEON) {
+            if (!s.partyDungeon) return;
+            // Not in the middle of a run; once it is over the next one is started from inside.
+            if (HypixelLocation.inDungeon() && !runOver) {
+                print(Component.translatable("macro_mod.pc.in_run", sender).withStyle(ChatFormatting.GRAY));
+                return;
+            }
             // Strict: only a leader we have explicit proof of runs this; otherwise ask /p list first.
             switch (dungeonVerdict(leaderConfirmed, amLeader(me))) {
                 case VERIFY -> {

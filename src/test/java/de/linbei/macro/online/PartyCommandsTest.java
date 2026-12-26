@@ -63,6 +63,23 @@ class PartyCommandsTest {
     }
 
     @Test
+    void runIsOverOnlyWithTheScore() {
+        assertTrue(PartyCommands.isRunEnd("                             > EXTRA STATS <"));
+        assertFalse(PartyCommands.isRunEnd("Party > [MVP+] Steve: > EXTRA STATS <"));
+        assertFalse(PartyCommands.isRunEnd("Starting in 1 second."));
+    }
+
+    @Test
+    void bothNoPartyMessagesForgetTheLeader() {
+        for (String line : new String[]{"You are not currently in a party.", "You are not in a party right now."}) {
+            PartyCommands.trackLeader("Party Leader: [MVP+] Steve ●", "Steve");
+            assertTrue(PartyCommands.leaderConfirmed());
+            PartyCommands.trackLeader(line, "Steve");
+            assertFalse(PartyCommands.leaderConfirmed(), line);
+        }
+    }
+
+    @Test
     void recognisesPartyListLines() {
         assertTrue(PartyCommands.isListLine("-----------------------------------------------------"));
         assertTrue(PartyCommands.isListLine("Party Members (3)"));

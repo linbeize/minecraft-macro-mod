@@ -237,7 +237,7 @@
   "macro_mod.sprint.swim.short": "Swimming",
   "macro_mod.sprint.swim.icon": "🏊",
 
-  "macro_mod.online.party_dungeon.tooltip": "When a party member types !f1-!f7 or !m1-!m7 (!e is the entrance) in party chat and you lead the party, run /joininstance for that dungeon floor. Not while you are already inside a dungeon. Turn off when partying with strangers",
+  "macro_mod.online.party_dungeon.tooltip": "When a party member types !f1-!f7 or !m1-!m7 (!e is the entrance) in party chat and you lead the party, run /joininstance for that dungeon floor. Not in the middle of a run; once it is over you do not have to leave first. Turn off when partying with strangers",
 
   "macro_mod.update.mirror": "Mirror %s",
   "macro_mod.update.mirror_note": "Third-party GitHub proxy (for when GitHub is slow); compare the SHA-256 after downloading",
@@ -259,6 +259,7 @@
   "macro_mod.pc.verifying": "[Party] %s asked for a command, checking with /p list that you are the leader...",
   "macro_mod.pc.not_leader": "[Party] You are not the leader, ignoring the command from %s",
   "macro_mod.pc.no_party": "[Party] You are not in a party, ignoring the command from %s",
+  "macro_mod.pc.in_run": "[Party] This dungeon run is not over yet, ignoring the command from %s",
   "macro_mod.pc.verify_timeout": "[Party] Could not confirm the leader, ignoring the command from %s",
 
   "macro_mod.online.own_name.tooltip": "Show your own name tag in third person and in the inventory",
