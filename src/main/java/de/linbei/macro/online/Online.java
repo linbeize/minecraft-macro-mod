@@ -56,6 +56,7 @@ public final class Online {
             MineshaftShare.onWorldChanged();
             MineshaftCorpses.onWorldChanged();
             HypixelLocation.onWorldChanged();
+            PartyCommands.onWorldChanged();
         }
         MacroSettings.Settings s = settings();
         boolean shaft = s.ircEnabled && (s.shaftBroadcast || s.shaftReceive);

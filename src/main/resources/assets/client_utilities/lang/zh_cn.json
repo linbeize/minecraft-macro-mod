@@ -237,7 +237,7 @@
   "macro_mod.sprint.swim.short": "游泳中",
   "macro_mod.sprint.swim.icon": "🏊",
 
-  "macro_mod.online.party_dungeon.tooltip": "队友在队伍聊天发 !f1-!f7、!m1-!m7（!e 是入口）时，你是队长就自动 /joininstance 带队进对应的地牢楼层。你已经在地牢里时不会执行。队伍里有不熟的人时建议关闭",
+  "macro_mod.online.party_dungeon.tooltip": "队友或你自己在队伍聊天发 !f1-!f7、!m1-!m7（!e 是入口）时，你是队长就自动 /joininstance 带队进对应的地牢楼层。一把还没打完时不会执行，打完后不用先出去。队伍里有不熟的人时建议关闭",
 
   "macro_mod.update.mirror": "加速下载%s",
   "macro_mod.update.mirror_note": "第三方加速代理（国内访问 GitHub 慢时用），下载后可核对 SHA-256",
@@ -259,6 +259,7 @@
   "macro_mod.pc.verifying": "[队伍指令] %s 请求执行，正在用 /p list 确认你是不是队长…",
   "macro_mod.pc.not_leader": "[队伍指令] 你不是队长，已忽略 %s 的指令",
   "macro_mod.pc.no_party": "[队伍指令] 你不在队伍里，已忽略 %s 的指令",
+  "macro_mod.pc.in_run": "[队伍指令] 这把地牢还没打完，已忽略 %s 的指令",
   "macro_mod.pc.verify_timeout": "[队伍指令] 没能确认队长，已忽略 %s 的指令",
 
   "macro_mod.online.own_name.tooltip": "第三人称视角和背包界面里，自己头上也显示名字",
