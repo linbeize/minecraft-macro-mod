@@ -1,0 +1,20 @@
+{
+  "version": "0.4.7",
+  "tag": "v0.4.7",
+  "page": "https://github.com/linbeize/minecraft-macro-mod/releases/tag/v0.4.7",
+  "notes": [
+    "队长自己发 !m7、!f7、!e 等进本指令现在也会执行",
+    "打完一把出结算后，不用先出地牢就能用 !m7 开下一把",
+    "这把还没打完时发进本指令会提示原因，不再毫无反应"
+  ],
+  "assets": {
+    "26.2": {
+      "name": "linbei-mod-0.4.7+mc26.2.jar",
+      "sha256": "84157d7873387572d5b6bfe7a992aa25ad6687efaf016ba5f22a09785f1f3123"
+    },
+    "26.3": {
+      "name": "linbei-mod-0.4.7+mc26.3.jar",
+      "sha256": "54c593203e4a44c002f094fc23c9ba0fa6a3fb8a460da56843aba4cacedc7c7f"
+    }
+  }
+}
