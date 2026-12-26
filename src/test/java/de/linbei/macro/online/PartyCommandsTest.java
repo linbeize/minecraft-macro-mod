@@ -129,7 +129,7 @@ class PartyCommandsTest {
     }
 
     @Test
-    void ownMessagesOnlyTriggerAllinviteTpsAndPing() {
+    void ownMessagesDoNotWarpTransferOrInvite() {
         assertTrue(PartyCommands.selfTriggerable(PartyCommands.Action.ALLINVITE));
         assertTrue(PartyCommands.selfTriggerable(PartyCommands.Action.PING));
         assertTrue(PartyCommands.selfTriggerable(PartyCommands.Action.TPS));
@@ -168,8 +168,8 @@ class PartyCommandsTest {
     }
 
     @Test
-    void dungeonCommandsAreNeverTriggeredByYourOwnMessages() {
-        assertFalse(PartyCommands.selfTriggerable(PartyCommands.Action.DUNGEON));
+    void dungeonCommandsAreTriggeredByYourOwnMessages() {
+        assertTrue(PartyCommands.selfTriggerable(PartyCommands.Action.DUNGEON));
     }
 
     @Test

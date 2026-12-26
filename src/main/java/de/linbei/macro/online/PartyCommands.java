@@ -29,7 +29,8 @@ import java.util.regex.Pattern;
  *   !ping                 -> your ping in party chat (3 s cooldown)
  *   !tps                  -> server TPS in party chat (3 s cooldown)
  * </pre>
- * "." and "?" work as prefixes too. Your own messages never trigger anything; ignored players
+ * "." and "?" work as prefixes too. Your own messages only trigger
+ * some of them (see selfTriggerable); ignored players
  * (/linbei pc ignore) are skipped.
  */
 public final class PartyCommands {
@@ -162,7 +163,7 @@ public final class PartyCommands {
 
     /** Commands your own party-chat message may trigger (you are the one asking). */
     static boolean selfTriggerable(Action action) {
-        return action == Action.ALLINVITE || action == Action.PING || action == Action.TPS;
+        return action == Action.ALLINVITE || action == Action.PING || action == Action.TPS || action == Action.DUNGEON;
     }
 
     /** Last word of "[MVP+] Name" -> "Name". */
@@ -316,7 +317,7 @@ public final class PartyCommands {
 
     private static void handle(String sender, Spec spec, String me, String message) {
         MacroSettings.Settings s = MacroModClient.settings();
-        // Your own messages only trigger the harmless ones (allinvite, ping, tps).
+        // Your own messages don't warp, transfer or invite.
         if (sender.equalsIgnoreCase(me) && !selfTriggerable(spec.action())) return;
         if (isIgnored(s, sender)) {
             print(Component.translatable("macro_mod.pc.ignored_sender", sender).withStyle(ChatFormatting.GRAY));
