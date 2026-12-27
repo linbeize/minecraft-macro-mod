@@ -225,7 +225,6 @@
   "macro_mod.sprint.style.short": "Short",
   "macro_mod.sprint.style.icon": "Icon",
   "macro_mod.sprint.show_swim.tooltip": "In the short and icon styles, show \"Swimming\" instead of \"Sprinting\" while in the swimming pose (the verbose style is unaffected)",
-  "macro_mod.sprint.doll.tooltip": "Show a small model of your character, as others see you (sneaking, swimming, elytra...)",
   "macro_mod.sprint.held": "Held",
   "macro_mod.sprint.toggled": "Toggled",
   "macro_mod.sprint.sprint.long": "Sprint",
@@ -344,8 +343,6 @@
   "macro_mod.option.sprint_sprint": "Show sprinting",
   "macro_mod.option.sprint_sneak": "Show sneaking",
   "macro_mod.option.sprint_swim": "Show swimming",
-  "macro_mod.option.sprint_doll": "Paper doll",
-  "macro_mod.option.sprint_doll_below": "Paper doll below the text",
   "macro_mod.option.sprint_scale": "Scale",
 
   "macro_mod.hud.title": "HUD positions",
