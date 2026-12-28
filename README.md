@@ -4,6 +4,8 @@
 
 输入 **`/linbei`**（或按 `F6`）打开界面，所有功能都在里面：左边分类，右边开关，右上角可以搜索。屏幕上的各个显示可以拖动摆放。
 
+![/linbei 设置界面](docs/images/gui-skyblock.png)
+
 > ⚠️ 很多服务器禁止使用自动化宏或自动执行命令，使用前请确认服务器规则，风险自负。本项目与 Mojang、Microsoft、Hypixel 无关。
 
 ## 功能一览
@@ -28,11 +30,39 @@
 
 ## 截图
 
+**Skyblock 提醒**：保命道具的无敌时间、RNG 掉落等，显示在屏幕上方；每一种都能单独开关。
+
+| 保命道具计时 | RNG 掉落提醒 |
+| :---: | :---: |
+| ![Spirit 面具无敌倒计时](docs/images/notice-lifesaver.png) | ![RNG 掉落提醒](docs/images/notice-rng.png) |
+
+![提醒设置页](docs/images/gui-notice.png)
+
+**脚本宏编辑器**：左边管理脚本，右边编写，下方实时检查语法。
+
+![脚本宏编辑器](docs/images/macro-editor.png)
+
+**矿洞事件显示**：区域、事件名、剩余时间和大厅数。
+
 ![矿洞事件显示](docs/images/mining-events.png)
 
-**矿洞事件显示**：区域、事件名、剩余时间和大厅数，位置可以在设置界面里拖动。
+**Pickobulus 预览**：标出会炸掉的范围，并统计方块、玻璃和冰。
 
-> 其余功能的截图会陆续补充。
+![Pickobulus 预览](docs/images/pickobulus.jpg)
+
+**自定义法师光束**：颜色、粗细、时长都能调，图为彩虹色。
+
+![彩虹色法师光束](docs/images/mage-beam.jpg)
+
+**隐藏盔甲**：从左到右是关闭、全部隐藏、只隐藏头盔。
+
+![隐藏盔甲对比](docs/images/hide-armor.jpg)
+
+**调整显示位置**（`/linbei hud`）：拖动移动，滚轮缩放。
+
+![调整显示位置](docs/images/hud-edit.jpg)
+
+> 除矿洞事件外，截图都是在单人测试世界（26.3）里拍的，提醒内容为示例。
 
 ## 安装
 
