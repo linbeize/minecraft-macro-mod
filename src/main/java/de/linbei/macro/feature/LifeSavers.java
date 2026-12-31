@@ -1,6 +1,7 @@
 package de.linbei.macro.feature;
 
 import de.linbei.macro.gui.Draw;
+import de.linbei.macro.online.Online;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -39,6 +40,16 @@ public final class LifeSavers {
         active = s;
         activeSince = now;
         activeTicks = 0;
+        tellParty(mc, s, now);
+    }
+
+    /** Only in a dungeon run or Kuudra, where the party wants to know. */
+    private static void tellParty(Minecraft mc, ChatRules.LifeSaver s, long now) {
+        if (!Feature.LIFE_SAVER_PARTY.on() || mc.player == null || !Online.onHypixel()) return;
+        if (!Online.inDungeon() && !Online.area().startsWith("Kuudra")) return;
+        // Ready ones are only removed while the timer is on, so compare the times.
+        long used = readyAt.values().stream().filter(at -> at > now).count();
+        mc.player.connection.sendCommand("pc " + ChatRules.usedMessage(s, used));
     }
 
     /** One per server tick on Hypixel. */

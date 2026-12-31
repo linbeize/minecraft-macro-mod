@@ -399,6 +399,8 @@
   "macro_mod.feature.spirit_pet.desc": "Warns when your Spirit Pet deals damage, so you don't forget to switch back",
   "macro_mod.feature.life_saver": "Life saver timer",
   "macro_mod.feature.life_saver.desc": "Shows the invulnerability after Bonzo's Mask, Spirit Mask or Phoenix Pet save you; the cooldown is in the feature list",
+  "macro_mod.feature.life_saver_party": "Tell party about life savers",
+  "macro_mod.feature.life_saver_party.desc": "In dungeons and Kuudra, sends \"Bonzo Mask used 1/3\" to party chat when one saves you; the number is how many of the three are on cooldown",
   "macro_mod.feature.ragnarock": "Ragnarock timer",
   "macro_mod.feature.ragnarock.desc": "Shows the 10 seconds of bonus strength after casting the Ragnarock Axe",
   "macro_mod.feature.rng_drop": "RNG drop notice",

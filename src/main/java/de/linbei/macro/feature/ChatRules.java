@@ -13,12 +13,18 @@ final class ChatRules {
     private static final Pattern STRENGTH = Pattern.compile("^Strength: \\+([\\d,]+(?:\\.\\d+)?)");
     private static final Pattern COOLDOWN = Pattern.compile("^Cooldown: (\\d+)s");
 
-    enum LifeSaver {
-        BONZO(360), SPIRIT(30), PHOENIX(60);
+    /** Hypixel puts an icon before the item name (a private-use character in recent versions). */
+    private static final Pattern SAVED = Pattern.compile(
+            "^(?:Second Wind Activated! )?Your \\W*(Bonzo's Mask|Spirit Mask|Phoenix Pet) saved (?:your life|you from certain death)!");
 
+    enum LifeSaver {
+        BONZO("Bonzo Mask", 360), SPIRIT("Spirit Mask", 30), PHOENIX("Phoenix Pet", 60);
+
+        final String chatName;
         final int cooldownSeconds;
 
-        LifeSaver(int cooldownSeconds) {
+        LifeSaver(String chatName, int cooldownSeconds) {
+            this.chatName = chatName;
             this.cooldownSeconds = cooldownSeconds;
         }
     }
@@ -38,10 +44,18 @@ final class ChatRules {
     }
 
     static LifeSaver lifeSaver(String line) {
-        if (line.startsWith("Your ") && line.endsWith("Bonzo's Mask saved your life!")) return LifeSaver.BONZO;
-        if (line.startsWith("Second Wind Activated! Your Spirit Mask saved your life!")) return LifeSaver.SPIRIT;
-        if (line.startsWith("Your Phoenix Pet saved you from certain death!")) return LifeSaver.PHOENIX;
-        return null;
+        Matcher m = SAVED.matcher(line);
+        if (!m.find()) return null;
+        return switch (m.group(1)) {
+            case "Bonzo's Mask" -> LifeSaver.BONZO;
+            case "Spirit Mask" -> LifeSaver.SPIRIT;
+            default -> LifeSaver.PHOENIX;
+        };
+    }
+
+    /** "Bonzo Mask used 1/3": {@code used} of the three are on cooldown, this one included. */
+    static String usedMessage(LifeSaver s, long used) {
+        return s.chatName + " used " + used + "/" + LifeSaver.values().length;
     }
 
     static RngDrop rngDrop(String line) {

@@ -208,7 +208,7 @@ public final class LinbeiScreen extends Screen {
                 r.add(online(Online.Option.INFINITE_CHAT));
             }
             case NOTICE -> {
-                for (Feature f : List.of(Feature.LIFE_SAVER, Feature.SPIRIT_PET, Feature.AUTOPET, Feature.RAGNAROCK, Feature.RNG_DROP,
+                for (Feature f : List.of(Feature.LIFE_SAVER, Feature.LIFE_SAVER_PARTY, Feature.SPIRIT_PET, Feature.AUTOPET, Feature.RAGNAROCK, Feature.RNG_DROP,
                         Feature.RNG_SOUND, Feature.SERVER_TPS, Feature.LOBBY_HISTORY, Feature.FORAGING)) {
                     r.add(Rows.feature(f));
                 }
