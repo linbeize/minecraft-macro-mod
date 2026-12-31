@@ -272,7 +272,7 @@ public final class Online {
     private static int partyReply(Component msg) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            mc.player.sendSystemMessage(Component.literal("[Party] ").withStyle(ChatFormatting.LIGHT_PURPLE).append(msg));
+            mc.player.sendSystemMessage(MacroModClient.prefix().append(msg));
         }
         return 1;
     }

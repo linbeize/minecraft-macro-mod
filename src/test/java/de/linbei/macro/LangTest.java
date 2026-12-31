@@ -35,7 +35,7 @@ class LangTest {
         }
         for (Num n : Num.values()) {
             // Positions are only set by dragging.
-            if (n.name().matches("(NOTICE|LIST)_(X|Y|RIGHT)")) continue;
+            if (n.name().matches("(NOTICE|LIST|STATS)_(X|Y|RIGHT)")) continue;
             assertTrue(en.has(n.titleKey()), n.titleKey());
         }
         for (String p : new String[]{"macro", "mining", "skyblock", "chat", "notice", "hud", "view", "system"}) {
