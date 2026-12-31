@@ -23,7 +23,7 @@ public final class StatsHud {
     private StatsHud() {}
 
     static void register() {
-        Overlays.add("stats", (g, delta) -> {
+        Overlays.addAlways("stats", (g, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.hasSingleplayerServer() || Compat.screen(mc) instanceof HudEditScreen) return;
             draw(g, mc.font, parts(Feature.HUD_TPS.on(), Feature.HUD_PING.on()));
