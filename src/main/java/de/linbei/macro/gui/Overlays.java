@@ -12,9 +12,14 @@ public final class Overlays {
 
     /** On top of the vanilla HUD, but not while the player list (Tab) is shown: it would cover it. */
     public static void add(String id, HudElement element) {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MacroModClient.MOD_ID, id), (graphics, delta) -> {
+        addAlways(id, (graphics, delta) -> {
             if (!playerListShown(Minecraft.getInstance())) element.extractRenderState(graphics, delta);
         });
+    }
+
+    /** Also while the player list is shown. */
+    public static void addAlways(String id, HudElement element) {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MacroModClient.MOD_ID, id), element);
     }
 
     /** Same rule as vanilla: alone in singleplayer the key shows nothing. */
