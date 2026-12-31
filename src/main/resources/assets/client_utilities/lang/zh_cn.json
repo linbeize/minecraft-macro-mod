@@ -402,7 +402,7 @@
   "macro_mod.feature.life_saver": "保命道具计时",
   "macro_mod.feature.life_saver.desc": "Bonzo 面具、Spirit 面具、凤凰宠物触发后显示无敌剩余时间；冷却显示在功能列表里",
   "macro_mod.feature.life_saver_party": "保命触发发到队伍",
-  "macro_mod.feature.life_saver_party.desc": "在地牢或 Kuudra 里触发保命道具时，自动在队伍聊天发 \"Bonzo Mask used 1/3\"；数字是三件里有几件正在冷却",
+  "macro_mod.feature.life_saver_party.desc": "在地牢或 Kuudra 里触发保命道具时，自动在队伍聊天发 \"Bonzo Mask used 1/3\"；数字是这一把里三件用过了几件",
   "macro_mod.feature.ragnarock": "Ragnarock 计时",
   "macro_mod.feature.ragnarock.desc": "Ragnarock Axe 施法后显示 10 秒的力量加成",
   "macro_mod.feature.rng_drop": "RNG 掉落提醒",
