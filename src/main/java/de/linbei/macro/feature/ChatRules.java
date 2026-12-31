@@ -53,9 +53,9 @@ final class ChatRules {
         };
     }
 
-    /** "Bonzo Mask used 1/3": {@code used} different ones of the three were used this run, this one included. */
+    /** "Bonzo Mask used (1/3)": {@code used} different ones of the three were used this run, this one included. */
     static String usedMessage(LifeSaver s, int used) {
-        return s.chatName + " used " + used + "/" + LifeSaver.values().length;
+        return s.chatName + " used (" + used + "/" + LifeSaver.values().length + ")";
     }
 
     static RngDrop rngDrop(String line) {
