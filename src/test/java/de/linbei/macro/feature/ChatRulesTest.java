@@ -30,8 +30,8 @@ class ChatRulesTest {
 
     @Test
     void usedMessage() {
-        assertEquals("Bonzo Mask used 1/3", ChatRules.usedMessage(ChatRules.LifeSaver.BONZO, 1));
-        assertEquals("Phoenix Pet used 3/3", ChatRules.usedMessage(ChatRules.LifeSaver.PHOENIX, 3));
+        assertEquals("Bonzo Mask used (1/3)", ChatRules.usedMessage(ChatRules.LifeSaver.BONZO, 1));
+        assertEquals("Phoenix Pet used (3/3)", ChatRules.usedMessage(ChatRules.LifeSaver.PHOENIX, 3));
     }
 
     @Test
