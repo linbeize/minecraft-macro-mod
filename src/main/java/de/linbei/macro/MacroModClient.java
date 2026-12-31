@@ -241,11 +241,16 @@ public class MacroModClient implements ClientModInitializer {
         return Component.translatable(key, describeError(e)).withStyle(ChatFormatting.RED);
     }
 
+    /** In front of every message the mod shows you. */
+    public static MutableComponent prefix() {
+        return Component.literal("[LinbeiMod] ").withStyle(ChatFormatting.GOLD);
+    }
+
     /** Overlay (action bar) for frequent state changes, chat for things worth keeping. */
     public static void notify(Component message, boolean overlay) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        Component full = Component.literal("[Macro] ").withStyle(ChatFormatting.GOLD).append(message);
+        Component full = prefix().append(message);
         if (overlay) {
             mc.player.sendOverlayMessage(full);
         } else {
@@ -400,7 +405,7 @@ public class MacroModClient implements ClientModInitializer {
     }
 
     private static int reply(CommandContext<FabricClientCommandSource> ctx, Component msg) {
-        ctx.getSource().sendFeedback(Component.literal("[Macro] ").withStyle(ChatFormatting.GOLD).append(msg));
+        ctx.getSource().sendFeedback(prefix().append(msg));
         return 1;
     }
 

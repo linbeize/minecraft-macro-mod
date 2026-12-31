@@ -26,6 +26,8 @@ public enum Feature {
     // ---- HUD
     ACTIVE_LIST(true),
     DAY_VIEWER(false, ACTIVE_LIST),
+    HUD_TPS(false),
+    HUD_PING(false),
     // ---- Hypixel helpers
     SPEED_DIAL(true),
     MAGE_BEAM(true),

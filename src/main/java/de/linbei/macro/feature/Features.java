@@ -54,6 +54,7 @@ public final class Features {
         Keys.register(category);
         NoticeHud.register();
         ActiveList.register();
+        StatsHud.register();
         SpeedDial.init();
         Notices.addSource(LifeSavers::notice);
         Notices.addSource(Features::tpsNotice);
@@ -183,16 +184,22 @@ public final class Features {
             return new Notices.Notice(Notices.Level.WARNING, Component.translatable("macro_mod.notice.no_response"),
                     Component.literal(String.format(Locale.ROOT, "%.1fs", silence / 1000f)), -1);
         }
-        double tps = ServerTps.INSTANCE.tps();
+        double tps = tps();
         boolean low = tps >= 0 && tps < LOW_TPS;
         if (tps < 0 || !low && now - joinedAt > TPS_AFTER_JOIN_MS) return null;
         return new Notices.Notice(low ? Notices.Level.WARNING : Notices.Level.BACKGROUND,
                 Component.translatable("macro_mod.notice.tps", String.format(Locale.ROOT, "%.1f", tps)), null, -1);
     }
 
+    /** Server ticks per second (0 to 20), or -1 while it is not known yet. */
+    public static double tps() {
+        double counted = Online.onHypixel() ? ServerTps.INSTANCE.tickTps(ServerTps.now()) : -1;
+        return counted >= 0 ? counted : ServerTps.INSTANCE.tps();
+    }
+
     /** For /linbei tps. */
     public static Component tpsText() {
-        double tps = ServerTps.INSTANCE.tps();
+        double tps = tps();
         return tps < 0 ? Component.translatable("macro_mod.pc.tps_unknown")
                 : Component.translatable("macro_mod.notice.tps", String.format(Locale.ROOT, "%.1f", tps));
     }

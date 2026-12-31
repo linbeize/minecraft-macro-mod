@@ -221,6 +221,10 @@ public final class LinbeiScreen extends Screen {
                 r.add(Rows.feature(Feature.DAY_VIEWER));
                 r.add(Rows.key(Keys.dayViewer).under(Feature.ACTIVE_LIST::on, tr(Feature.ACTIVE_LIST.titleKey())));
                 r.add(Rows.number(Num.LIST_SCALE, "%").under(Feature.ACTIVE_LIST::on, tr(Feature.ACTIVE_LIST.titleKey())));
+                r.add(new Rows.Header("macro_mod.hud.stats"));
+                r.add(Rows.feature(Feature.HUD_TPS));
+                r.add(Rows.feature(Feature.HUD_PING));
+                r.add(Rows.number(Num.STATS_SCALE, "%").under(() -> Feature.HUD_TPS.on() || Feature.HUD_PING.on(), tr("macro_mod.hud.stats")));
                 r.add(new Rows.Header("macro_mod.option.sprint"));
                 r.add(setting("sprint", "macro_mod.sprint.toggle.tooltip", () -> s().sprintHud, MacroModClient::setSprintHud));
                 List<Rows.Row> sub = List.of(

@@ -16,6 +16,11 @@ public enum Num {
     LIST_Y(-1, -1, 4000, 1),
     LIST_RIGHT(1, 0, 1, 1),
     LIST_SCALE(100, 50, 200, 10),
+    /** TPS and ping box: distance from the left or right edge. */
+    STATS_X(2, 0, 4000, 1),
+    STATS_Y(22, 0, 4000, 1),
+    STATS_RIGHT(0, 0, 1, 1),
+    STATS_SCALE(100, 50, 200, 10),
     TOOLTIP_WHEEL_STEP(10, 1, 50, 1),
     TOOLTIP_KEY_STEP(5, 1, 50, 1),
     /** Percent of the remaining way per frame (at 60 FPS); 100 = no animation. */

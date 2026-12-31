@@ -2,14 +2,13 @@ package de.linbei.macro.online;
 
 import de.linbei.macro.MacroModClient;
 import de.linbei.macro.MacroSettings;
+import de.linbei.macro.feature.Features;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -108,10 +107,6 @@ public final class PartyCommands {
     private static boolean runOver;
 
     private static final long[] lastRun = new long[Action.values().length];
-
-    // ---- TPS from game time over the last ~10 s
-    private static final Deque<long[]> tpsSamples = new ArrayDeque<>();
-    private static long lastSampleAt;
 
     private PartyCommands() {}
 
@@ -362,7 +357,7 @@ public final class PartyCommands {
             }
             case PING -> PingMeter.measureForParty(sender); // answers a moment later, after the replies arrive
             case TPS -> {
-                double tps = tps();
+                double tps = Features.tps();
                 if (tps >= 0) run(mc, String.format(Locale.ROOT, "pc TPS: %.1f", tps), sender);
                 else print(Component.translatable("macro_mod.pc.tps_unknown").withStyle(ChatFormatting.GRAY));
             }
@@ -374,12 +369,9 @@ public final class PartyCommands {
         mc.player.connection.sendCommand(command);
     }
 
-    // ================================================================== TPS
-
     /** Called every client tick. */
     static void tick(Minecraft mc) {
         if (mc.level == null) {
-            tpsSamples.clear();
             resetLeader();
             pending = null;
             return;
@@ -390,19 +382,6 @@ public final class PartyCommands {
             pending = null;
             print(Component.translatable("macro_mod.pc.verify_timeout", p.sender()).withStyle(ChatFormatting.GRAY));
         }
-        if (now - lastSampleAt < 1_000) return;
-        lastSampleAt = now;
-        tpsSamples.addLast(new long[]{now, mc.level.getGameTime()});
-        while (tpsSamples.size() > 11) tpsSamples.removeFirst();
-    }
-
-    /** Server ticks per second over the sample window; -1 until there are ~3 s of samples. */
-    static double tps() {
-        if (tpsSamples.size() < 4) return -1;
-        long[] first = tpsSamples.peekFirst(), last = tpsSamples.peekLast();
-        double seconds = (last[0] - first[0]) / 1000.0;
-        if (seconds <= 0) return -1;
-        return Math.min(20.0, (last[1] - first[1]) / seconds);
     }
 
     // ================================================================== ignore list
@@ -433,6 +412,6 @@ public final class PartyCommands {
     private static void print(Component msg) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        mc.player.sendSystemMessage(Component.literal("[Party] ").withStyle(ChatFormatting.LIGHT_PURPLE).append(msg));
+        mc.player.sendSystemMessage(MacroModClient.prefix().append(msg));
     }
 }

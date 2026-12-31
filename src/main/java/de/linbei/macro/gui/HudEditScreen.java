@@ -11,6 +11,7 @@ import de.linbei.macro.feature.ActiveList;
 import de.linbei.macro.feature.Feature;
 import de.linbei.macro.feature.NoticeHud;
 import de.linbei.macro.feature.Num;
+import de.linbei.macro.feature.StatsHud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -75,6 +76,18 @@ public final class HudEditScreen extends Screen {
                 @Override void scale(int d) { Num.LIST_SCALE.setLive(Num.LIST_SCALE.get() + d * Num.LIST_SCALE.step); }
                 @Override void reset() { restore(Num.LIST_X, Num.LIST_Y, Num.LIST_RIGHT, Num.LIST_SCALE); }
                 @Override boolean on() { return Feature.ACTIVE_LIST.on(); }
+            },
+            new Item("macro_mod.hud.stats") {
+                @Override int[] draw(HudEditScreen s, GuiGraphicsExtractor g) { return StatsHud.drawPreview(g, s.minecraft); }
+                @Override void move(int x, int y, int sw, int sh) {
+                    boolean right = x + box[2] / 2 > sw / 2;
+                    Num.STATS_RIGHT.setLive(right ? 1 : 0);
+                    Num.STATS_X.setLive(right ? sw - x - box[2] : x);
+                    Num.STATS_Y.setLive(y);
+                }
+                @Override void scale(int d) { Num.STATS_SCALE.setLive(Num.STATS_SCALE.get() + d * Num.STATS_SCALE.step); }
+                @Override void reset() { restore(Num.STATS_X, Num.STATS_Y, Num.STATS_RIGHT, Num.STATS_SCALE); }
+                @Override boolean on() { return Feature.HUD_TPS.on() || Feature.HUD_PING.on(); }
             },
             new Item("macro_mod.hud.notice") {
                 @Override int[] draw(HudEditScreen s, GuiGraphicsExtractor g) { return NoticeHud.drawPreview(g, s.font); }

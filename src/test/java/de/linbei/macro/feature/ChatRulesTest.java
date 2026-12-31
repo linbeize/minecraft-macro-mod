@@ -91,6 +91,20 @@ class ChatRulesTest {
     }
 
     @Test
+    void tpsFromCountedTicks() {
+        ServerTps t = new ServerTps();
+        assertEquals(-1, t.tickTps(0));
+        for (int ms = 0; ms <= 1_000; ms += 50) t.ticked(ms);
+        assertEquals(-1, t.tickTps(1_000)); // too short to tell
+        for (int ms = 1_050; ms <= 20_000; ms += 50) t.ticked(ms);
+        assertEquals(20, t.tickTps(20_010), 0.01);
+        for (int ms = 20_100; ms <= 40_000; ms += 100) t.ticked(ms);
+        assertEquals(10, t.tickTps(40_010), 0.01);
+        assertEquals(5, t.tickTps(45_000), 0.2); // nothing for five seconds
+        assertEquals(-1, t.tickTps(60_000));
+    }
+
+    @Test
     void ipAddressesGetTheirIpAsName() throws Exception {
         InetSocketAddress plain = new InetSocketAddress(InetAddress.getByAddress(new byte[]{(byte) 203, 0, 113, 7}), 25565);
         InetSocketAddress named = FastIpPing.named(plain);
