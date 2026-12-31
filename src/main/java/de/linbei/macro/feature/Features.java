@@ -73,7 +73,7 @@ public final class Features {
 
     /** Features that need to know the SkyBlock area (read from the tab list, nothing is sent). */
     public static boolean needArea() {
-        return Feature.GOON_BLOCKER.on() || Feature.MAGE_BEAM.on();
+        return Feature.GOON_BLOCKER.on() || Feature.MAGE_BEAM.on() || Feature.LIFE_SAVER_PARTY.on();
     }
 
     // ================================================================== tick

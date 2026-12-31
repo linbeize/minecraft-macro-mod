@@ -22,6 +22,16 @@ class ChatRulesTest {
         assertEquals(ChatRules.LifeSaver.SPIRIT, ChatRules.lifeSaver("Second Wind Activated! Your Spirit Mask saved your life!"));
         assertEquals(ChatRules.LifeSaver.PHOENIX, ChatRules.lifeSaver("Your Phoenix Pet saved you from certain death!"));
         assertNull(ChatRules.lifeSaver("Bob: Your Bonzo's Mask saved your life!"));
+        // As in a real log: a private-use icon before the name.
+        assertEquals(ChatRules.LifeSaver.BONZO, ChatRules.lifeSaver("Your \uE068 Bonzo's Mask saved your life!"));
+        assertEquals(ChatRules.LifeSaver.SPIRIT, ChatRules.lifeSaver("Second Wind Activated! Your \uE068 Spirit Mask saved your life!"));
+        assertNull(ChatRules.lifeSaver("Party > Bob: Second Wind Activated! Your Spirit Mask saved your life!"));
+    }
+
+    @Test
+    void usedMessage() {
+        assertEquals("Bonzo Mask used 1/3", ChatRules.usedMessage(ChatRules.LifeSaver.BONZO, 1));
+        assertEquals("Phoenix Pet used 3/3", ChatRules.usedMessage(ChatRules.LifeSaver.PHOENIX, 3));
     }
 
     @Test

@@ -10,10 +10,12 @@ import java.util.Locale;
  * Texts are {@code macro_mod.feature.<id>} and {@code macro_mod.feature.<id>.desc}.
  */
 public enum Feature {
-    // ---- notices (only read chat, sounds and packets; nothing is sent)
+    // ---- notices (only read chat, sounds and packets; nothing is sent, except LIFE_SAVER_PARTY)
     AUTOPET(true),
     SPIRIT_PET(true),
     LIFE_SAVER(true),
+    /** The one notice that sends something: a party message, so it is off until asked for. */
+    LIFE_SAVER_PARTY(false),
     RAGNAROCK(true),
     RNG_DROP(true),
     RNG_SOUND(true, RNG_DROP),
