@@ -10,7 +10,7 @@ Linbei Mod 用到了下面这些项目的代码、协议或设计。
 
 - **XSDChat 聊天协议**与客户端（`src/main/java/de/linbei/macro/online/XsdChat*.java`）：数据包格式、连接方式，可以和 Skydiao 用户互通
 - **冰洞（Glacite Mineshaft）分享**的数据包格式和流程（`MineshaftShare.java`），以及冰洞类型、尸体种类的对照表
-- **隔墙方框渲染**：自定义渲染管线和顶点缓冲的写法（`src/compat/mc26_3/java/de/linbei/macro/compat/WorldMarkers.java`），按 Skydiao 的 `CustomRenderPipeline` / `XSDMappableRingBuffer` 改写（26.2 版本只是空实现）
+- **隔墙方框渲染**：自定义渲染管线和顶点缓冲的写法（`src/compat/mc26_2`、`src/compat/mc26_3` 里的 `WorldMarkers.java`），按 Skydiao 的 `CustomRenderPipeline` / `XSDMappableRingBuffer` 改写
 - **冰洞尸体识别用的头盔物品 ID**（Skydiao 注明这部分来自 Skyblocker）
 
 ```
