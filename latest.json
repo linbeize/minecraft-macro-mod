@@ -1,0 +1,18 @@
+{
+  "version": "0.4.13",
+  "tag": "v0.4.13",
+  "page": "https://github.com/linbeize/minecraft-macro-mod/releases/tag/v0.4.13",
+  "notes": [
+    "保命道具队伍消息 `Bonzo Mask used (1/3)` 的数字改为三件里有几件正在冷却，冷却好了就不再算"
+  ],
+  "assets": {
+    "26.2": {
+      "name": "linbei-mod-0.4.13+mc26.2.jar",
+      "sha256": "229ee1b29574570e56be7c9f26d5384bed08b1bc9fb0d3a4cce8a47cf54366ac"
+    },
+    "26.3": {
+      "name": "linbei-mod-0.4.13+mc26.3.jar",
+      "sha256": "c7902819d430c88ca8d0f052763c54a9be3604792df45ab67e17c2694fce4378"
+    }
+  }
+}
