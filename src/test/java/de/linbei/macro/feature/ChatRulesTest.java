@@ -29,6 +29,15 @@ class ChatRulesTest {
     }
 
     @Test
+    void onlyThoseOnCooldownCountAsUsed() {
+        // Spirit ready again at 30 s, Bonzo at 400 s, Phoenix at 110 s.
+        List<Long> readyAt = List.of(30_000L, 400_000L, 110_000L);
+        assertEquals(3, LifeSavers.onCooldown(readyAt, 29_999));
+        assertEquals(2, LifeSavers.onCooldown(readyAt, 30_000));
+        assertEquals(1, LifeSavers.onCooldown(readyAt, 200_000));
+    }
+
+    @Test
     void usedMessage() {
         assertEquals("Bonzo Mask used (1/3)", ChatRules.usedMessage(ChatRules.LifeSaver.BONZO, 1));
         assertEquals("Phoenix Pet used (3/3)", ChatRules.usedMessage(ChatRules.LifeSaver.PHOENIX, 3));

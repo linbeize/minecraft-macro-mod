@@ -7,12 +7,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 
+import java.util.Collection;
 import java.util.EnumMap;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Bonzo's Mask, Spirit Mask and Phoenix Pet: three seconds of invulnerability, then a cooldown.
@@ -25,8 +24,6 @@ public final class LifeSavers {
     private static final long READY_NOTICE_MS = 3_000;
 
     private static final Map<ChatRules.LifeSaver, Long> readyAt = new EnumMap<>(ChatRules.LifeSaver.class);
-    /** Which of the three were used since the last world change (this run), ready again or not. */
-    private static final Set<ChatRules.LifeSaver> used = EnumSet.noneOf(ChatRules.LifeSaver.class);
     private static ChatRules.LifeSaver active;
     private static long activeSince;
     private static int activeTicks;
@@ -41,18 +38,22 @@ public final class LifeSavers {
             cooldown = ChatRules.cooldown(SkyblockItems.lore(mc.player.getItemBySlot(EquipmentSlot.HEAD)), cooldown);
         }
         readyAt.put(s, now + cooldown * 1000L);
-        used.add(s);
         active = s;
         activeSince = now;
         activeTicks = 0;
-        tellParty(mc, s);
+        tellParty(mc, s, now);
+    }
+
+    /** Ready ones may still be in the map (they are only removed while the timer is on), so compare the times. */
+    static int onCooldown(Collection<Long> readyTimes, long now) {
+        return (int) readyTimes.stream().filter(at -> at > now).count();
     }
 
     /** Only in a dungeon run or Kuudra, where the party wants to know. */
-    private static void tellParty(Minecraft mc, ChatRules.LifeSaver s) {
+    private static void tellParty(Minecraft mc, ChatRules.LifeSaver s, long now) {
         if (!Feature.LIFE_SAVER_PARTY.on() || mc.player == null || !Online.onHypixel()) return;
         if (!Online.inDungeon() && !Online.area().startsWith("Kuudra")) return;
-        mc.player.connection.sendCommand("pc " + ChatRules.usedMessage(s, used.size()));
+        mc.player.connection.sendCommand("pc " + ChatRules.usedMessage(s, onCooldown(readyAt.values(), now)));
     }
 
     /** One per server tick on Hypixel. */
@@ -62,7 +63,6 @@ public final class LifeSavers {
 
     public static void reset() {
         readyAt.clear();
-        used.clear();
         active = null;
     }
 
